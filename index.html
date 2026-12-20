@@ -102,9 +102,7 @@
                         <a href="#home" class="hover:text-brand-600 transition-colors">Home</a>
                         <a href="#exam-series" class="hover:text-brand-600 transition-colors">Exam Series</a>
                         <a href="#pricing" class="hover:text-brand-600 transition-colors">Pricing</a>
-                        <button onclick="openAdminModal()" class="text-slate-600 hover:text-brand-600 font-semibold transition-colors flex items-center gap-1.5">
-                            <i class="fa-solid fa-shield-halved text-brand-600"></i> Admin
-                        </button>
+
                     </nav>
 
                     <!-- Desktop Auth / Student Status -->
@@ -146,9 +144,7 @@
                 <a href="#home" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-brand-50">Home</a>
                 <a href="#exam-series" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-brand-50">Exam Series</a>
                 <a href="#pricing" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-brand-50">Pricing</a>
-                <button onclick="openAdminModal(); toggleMobileMenu(false);" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 flex items-center gap-2">
-                    <i class="fa-solid fa-shield-halved text-brand-600"></i> Admin Panel (PIN: 1234)
-                </button>
+
                 <div class="pt-2 border-t border-slate-100">
                     <div id="mobile-logged-out" class="space-y-2">
                         <button onclick="openAuthModal(); toggleMobileMenu(false);" class="w-full px-4 py-2.5 rounded-xl border border-brand-200 bg-brand-50 text-brand-700 text-sm font-semibold">
@@ -317,7 +313,7 @@
                     <span class="w-6 h-6 rounded-lg bg-brand-600 flex items-center justify-center text-xs"><i class="fa-solid fa-bolt"></i></span>
                     Electrical Mock Master — AE / JE Electrical Exam Portal
                 </div>
-                <p class="text-xs text-slate-500">
+                <p onclick="handleFooterSecretTap()" class="text-xs text-slate-500 select-none cursor-default">
                     © 2026 Electrical Mock Master. All rights reserved.
                 </p>
             </div>
@@ -644,6 +640,35 @@
                             </button>
                         </div>
                     </div>
+
+                    <!-- Quiz Time & Marks Settings -->
+                    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm max-w-2xl">
+                        <h4 class="text-base font-bold text-slate-900 mb-1 flex items-center gap-2">
+                            <i class="fa-solid fa-sliders text-amber-500"></i> Daily Quiz Time & Marks Settings
+                        </h4>
+                        <p class="text-xs text-slate-500 mb-4">Control default duration, marks per question, negative marking, and question count for all Daily & Topic Quizzes.</p>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Time (Mins)</label>
+                                <input type="number" id="quiz-set-mins" min="1" value="10" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold outline-none focus:border-brand-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">+Marks / Q</label>
+                                <input type="number" id="quiz-set-pos" step="0.25" min="0" value="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold outline-none focus:border-brand-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">-Neg / Q</label>
+                                <input type="number" id="quiz-set-neg" step="0.125" min="0" value="0.5" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold outline-none focus:border-brand-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Max Qs</label>
+                                <input type="number" id="quiz-set-count" min="1" value="10" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold outline-none focus:border-brand-500">
+                            </div>
+                        </div>
+                        <button onclick="saveQuizSettings()" class="mt-4 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold shadow-sm transition-colors">
+                            <i class="fa-solid fa-floppy-disk mr-1.5"></i> Save Quiz Settings
+                        </button>
+                    </div>
                 </div>
 
                 <!-- TAB 3: Upload Questions via Excel / CSV -->
@@ -808,9 +833,15 @@
                             </button>
                         </div>
 
-                        <div class="max-w-xs">
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Target Exam Branch for Import</label>
-                            <select id="excel-exam-id" class="js-exam-select w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:border-brand-500"></select>
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div class="max-w-xs">
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Target Exam Branch for Import</label>
+                                <select id="excel-exam-id" class="js-exam-select w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:border-brand-500"></select>
+                            </div>
+                            <div class="flex-1 min-w-[220px]">
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Filter Question Bank by Topic</label>
+                                <div id="qbank-topic-tabs" class="flex flex-wrap gap-1.5"></div>
+                            </div>
                         </div>
                         <div id="qbank-list" class="space-y-2.5 max-h-72 overflow-y-auto custom-scroll pr-1"></div>
                     </div>
@@ -1201,7 +1232,7 @@
         }
 
         function renderPublicExams() {
-            if (!examsDB.some(e => e.id === activeExamId) && examsDB.length) {
+            if (activeExamId !== 'daily_quiz' && !examsDB.some(e => e.id === activeExamId) && examsDB.length) {
                 activeExamId = examsDB[0].id;
             }
             const tabStrip = document.getElementById('dynamic-exam-tabs');
@@ -1219,18 +1250,52 @@
 
             if (activeExamId === 'daily_quiz') {
                 const qBoard = getExamLeaderboard('daily_quiz');
+                const topics = [...new Set(questionBank.map(q => q.section))];
+                const qs = getQuizSettings();
+                const topicCards = [
+                    { topic: 'ALL', label: 'Daily Mixed Quiz', icon: 'fa-fire', color: 'amber', count: Math.min(qs.questionCount, questionBank.length) },
+                    ...topics.map(t => ({
+                        topic: t,
+                        label: t,
+                        icon: t.toLowerCase().includes('power') ? 'fa-bolt' : t.toLowerCase().includes('machine') ? 'fa-gears' : t.toLowerCase().includes('reason') ? 'fa-brain' : t.toLowerCase().includes('apt') ? 'fa-calculator' : t.toLowerCase().includes('marathi') ? 'fa-language' : 'fa-book-open',
+                        color: 'indigo',
+                        count: questionBank.filter(q => q.section === t).length
+                    }))
+                ];
                 panelEl.innerHTML = `
-                    <div class="bg-white rounded-2xl p-6 border-2 border-amber-300 shadow-sm space-y-5">
+                    <div class="bg-white rounded-2xl p-6 border-2 border-amber-300 shadow-sm space-y-6">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                             <div>
-                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 uppercase"><i class="fa-solid fa-bolt mr-1"></i> Daily Practice Quiz</span>
-                                <h3 class="text-xl sm:text-2xl font-bold text-slate-900 mt-2">Today's Electrical Daily Quiz</h3>
-                                <p class="text-sm text-slate-600 mt-1">Attempt quick daily questions and compete for the top 3 prize badges on the Daily Quiz leaderboard!</p>
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 uppercase"><i class="fa-solid fa-bolt mr-1"></i> Daily Practice Quizzes</span>
+                                <h3 class="text-xl sm:text-2xl font-bold text-slate-900 mt-2">Topic-Wise Daily Quizzes</h3>
+                                <p class="text-sm text-slate-600 mt-1">Current Quiz Rules: <strong>${qs.durationMins} Mins</strong> • <strong>+${qs.marksPos}</strong> / <strong>-${qs.marksNeg}</strong> Marks per Question</p>
                             </div>
-                            <button onclick="openCBTModal('daily_quiz')" class="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow-md shrink-0">
-                                <i class="fa-solid fa-play mr-1.5"></i> Start Daily Quiz
+                            <button onclick="openTopicQuiz('ALL')" class="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow-md shrink-0">
+                                <i class="fa-solid fa-play mr-1.5"></i> Start Mixed Quiz
                             </button>
                         </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                            ${topicCards.map(tc => `
+                                <div class="border border-slate-200 bg-slate-50/70 rounded-xl p-4 flex flex-col justify-between gap-3 hover:border-brand-300 transition-colors">
+                                    <div class="flex items-start justify-between gap-2">
+                                        <div class="flex items-center gap-2.5">
+                                            <div class="w-9 h-9 rounded-lg ${tc.color === 'amber' ? 'bg-amber-100 text-amber-700' : 'bg-brand-50 text-brand-700'} flex items-center justify-center shrink-0">
+                                                <i class="fa-solid ${tc.icon}"></i>
+                                            </div>
+                                            <div>
+                                                <h4 class="font-bold text-slate-900 text-sm">${tc.label}</h4>
+                                                <p class="text-[11px] text-slate-500">${tc.count} Qs • ${qs.durationMins} Mins • +${qs.marksPos}/-${qs.marksNeg}</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <button onclick="openTopicQuiz('${tc.topic.replace(/'/g, "\'")}')" class="w-full py-2 rounded-lg ${tc.color === 'amber' ? 'bg-amber-500 hover:bg-amber-600' : 'bg-brand-600 hover:bg-brand-700'} text-white text-xs font-bold transition-colors">
+                                        Attempt Quiz <i class="fa-solid fa-arrow-right ml-1"></i>
+                                    </button>
+                                </div>
+                            `).join('')}
+                        </div>
+
                         <div class="border-t border-slate-100 pt-4">
                             <h4 class="text-sm font-bold text-slate-900 mb-2 flex items-center gap-1.5"><i class="fa-solid fa-trophy text-amber-500"></i> Daily Quiz Toppers</h4>
                             <div class="overflow-x-auto border border-slate-200 rounded-xl">
@@ -1513,20 +1578,7 @@
             showToast("Pricing reset to default (₹499 / ₹999).");
         }
 
-        // ---- 2. Exam Sub-Branch Tab Switching ----
-        function switchExamTab(tab) {
-            const tabs = ['mahatransco', 'mahagenco', 'msedcl', 'sscrrb'];
-            tabs.forEach(t => {
-                const panel = document.getElementById(`exam-panel-${t}`);
-                const btn = document.getElementById(`exam-tab-${t}`);
-                if (panel) panel.classList.toggle('hidden', t !== tab);
-                if (btn) {
-                    btn.className = t === tab
-                        ? 'shrink-0 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-brand-600 text-white shadow-md shadow-brand-500/20 border border-brand-600 transition-all flex items-center gap-2'
-                        : 'shrink-0 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-50 border border-slate-200 transition-all flex items-center gap-2';
-                }
-            });
-        }
+
 
         // ---- 3. Student Database ----
         const DEFAULT_STUDENTS = [
@@ -2162,11 +2214,20 @@
         }
 
         function renderQuestionBankList() {
-            const filter = document.getElementById('qbank-filter-section')?.value || 'all';
             const listEl = document.getElementById('qbank-list');
+            const tabsEl = document.getElementById('qbank-topic-tabs');
             if (!listEl) return;
             updateQBankCounts();
-            const items = questionBank.filter(q => filter === 'all' || q.tier === filter);
+            const topics = [...new Set(questionBank.map(q => q.section))];
+            if (tabsEl) {
+                const allTabs = ['ALL', ...topics];
+                tabsEl.innerHTML = allTabs.map(t => {
+                    const active = activeQBankTopic === t;
+                    const count = t === 'ALL' ? questionBank.length : questionBank.filter(q => q.section === t).length;
+                    return `<button onclick="setQBankTopic('${t.replace(/'/g, "\'")}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors ${active ? 'bg-brand-600 text-white border-brand-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">${t === 'ALL' ? 'All Topics' : t} (${count})</button>`;
+                }).join('');
+            }
+            const items = questionBank.filter(q => activeQBankTopic === 'ALL' || q.section === activeQBankTopic);
             listEl.innerHTML = items.length ? items.map((q, i) => `
                 <div class="flex items-start justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/70 text-xs">
                     <div class="min-w-0">
@@ -2626,6 +2687,109 @@
             `).join('');
         }
 
+
+        // ---- Secret Admin Access (Hidden from regular students) ----
+        let _secretTapCount = 0;
+        let _secretTapTimer = null;
+        function handleFooterSecretTap() {
+            _secretTapCount++;
+            clearTimeout(_secretTapTimer);
+            if (_secretTapCount >= 5) {
+                _secretTapCount = 0;
+                openAdminModal();
+            } else {
+                _secretTapTimer = setTimeout(() => { _secretTapCount = 0; }, 1500);
+            }
+        }
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'a') {
+                e.preventDefault();
+                openAdminModal();
+            }
+        });
+        // Auto-open Admin PIN gate if opened with ?admin=1 in the URL
+        if (new URLSearchParams(window.location.search).get('admin') === '1') {
+            setTimeout(() => openAdminModal(), 300);
+        }
+
+
+        // ---- Quiz Time & Marks Settings + Topic-Wise Quizzes ----
+        const QUIZ_SETTINGS_KEY = 'emm_quiz_settings_v1';
+        const DEFAULT_QUIZ_SETTINGS = { durationMins: 10, marksPos: 2, marksNeg: 0.5, questionCount: 10 };
+        let activeQBankTopic = 'ALL';
+
+        function getQuizSettings() {
+            try {
+                const raw = localStorage.getItem(QUIZ_SETTINGS_KEY);
+                if (raw) return { ...DEFAULT_QUIZ_SETTINGS, ...JSON.parse(raw) };
+            } catch (e) {}
+            return { ...DEFAULT_QUIZ_SETTINGS };
+        }
+
+        function loadQuizSettingsToUI() {
+            const qs = getQuizSettings();
+            const m = document.getElementById('quiz-set-mins');
+            if (m) {
+                m.value = qs.durationMins;
+                document.getElementById('quiz-set-pos').value = qs.marksPos;
+                document.getElementById('quiz-set-neg').value = qs.marksNeg;
+                document.getElementById('quiz-set-count').value = qs.questionCount;
+            }
+        }
+
+        function saveQuizSettings() {
+            const qs = {
+                durationMins: Math.max(1, Number(document.getElementById('quiz-set-mins').value) || 10),
+                marksPos: Math.max(0, Number(document.getElementById('quiz-set-pos').value) || 2),
+                marksNeg: Math.max(0, Number(document.getElementById('quiz-set-neg').value) || 0.5),
+                questionCount: Math.max(1, Number(document.getElementById('quiz-set-count').value) || 10)
+            };
+            try { localStorage.setItem(QUIZ_SETTINGS_KEY, JSON.stringify(qs)); } catch (e) {}
+            renderPublicExams();
+            showToast(`Quiz settings saved: ${qs.durationMins} mins, +${qs.marksPos} / -${qs.marksNeg}`);
+        }
+
+        function openTopicQuiz(topic) {
+            const qs = getQuizSettings();
+            currentTestMode = 'daily_quiz';
+            questionTimes = {};
+            questionEnterTs = Date.now();
+            const titleEl = document.getElementById('cbt-test-title');
+            titleEl.textContent = topic === 'ALL' ? 'Daily Mixed Quiz' : `Topic Quiz: ${topic}`;
+
+            let pool = topic === 'ALL' ? [...questionBank] : questionBank.filter(q => q.section === topic);
+            if (!pool.length) pool = [...questionBank];
+            activeQuestions = pool.slice(0, qs.questionCount).map(q => ({
+                ...q,
+                marksPos: qs.marksPos,
+                marksNeg: qs.marksNeg
+            }));
+
+            currentIndex = 0;
+            userAnswers = {};
+            visited = new Set([0]);
+            markedForReview = new Set();
+            totalAllocatedSeconds = qs.durationMins * 60;
+            timeLeftSeconds = totalAllocatedSeconds;
+            cbtActive = true;
+
+            document.getElementById('cbt-exam-body').classList.remove('hidden');
+            document.getElementById('cbt-result-body').classList.add('hidden');
+            document.getElementById('cbt-timer-box').classList.remove('hidden');
+            document.getElementById('cbt-modal').classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+
+            renderQuestion();
+            renderPalette();
+            startTimer();
+        }
+
+        function setQBankTopic(topic) {
+            activeQBankTopic = topic;
+            renderQuestionBankList();
+        }
+
+        loadQuizSettingsToUI();
         // Initial Render
         applyPricingToUI();
         renderPublicExams();
