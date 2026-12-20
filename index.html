@@ -283,7 +283,7 @@
                         <div id="pricing-offer-badge" class="inline-block sm:absolute sm:top-4 sm:right-4 self-start mb-3 sm:mb-0 px-3 py-1 rounded-full bg-emerald-400 text-slate-950 text-xs font-extrabold uppercase tracking-wide">50% OFF — Launch Offer</div>
                         <div>
                             <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-white/15 text-white">PRO Pass</span>
-                            <h3 id="pricing-pack-title" class="text-2xl font-bold mt-4">Full Test Series Pack</h3>
+                            <h3 id="pricing-pack-title" class="text-2xl font-bold mt-4">Mahatransco Mock Full Test Series Pack</h3>
                             <div class="mt-3 flex items-baseline gap-2">
                                 <span id="pricing-current-price" class="text-4xl font-extrabold js-price-display">₹499</span>
                                 <span id="pricing-mrp-price" class="text-sm text-indigo-200 line-through">₹999</span>
@@ -294,7 +294,7 @@
                                 <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-emerald-300 shrink-0"></i> All Mahatransco Full-Length & Sectional Tests</li>
                                 <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-emerald-300 shrink-0"></i> Designed Strictly As per Official Exam Pattern</li>
                                 <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-emerald-300 shrink-0"></i> Technical & Non-Technical Speed Drills</li>
-                                <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-emerald-300 shrink-0"></i> Instant UPI / QR / Card Activation</li>
+                                
                                 <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-emerald-300 shrink-0"></i> Laptop Keyboard Shortcuts + Mobile Sync</li>
                             </ul>
                         </div>
@@ -391,7 +391,7 @@
             <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-4 pr-6">
                 <div>
                     <span class="text-[11px] font-bold uppercase tracking-wider text-brand-600">Secure Checkout</span>
-                    <h3 id="checkout-pack-title" class="text-lg font-bold text-slate-900">Full Test Series Pack</h3>
+                    <h3 id="checkout-pack-title" class="text-lg font-bold text-slate-900">Mahatransco Mock Full Test Series Pack</h3>
                 </div>
                 <div class="text-right">
                     <div id="checkout-price-display" class="text-2xl font-extrabold text-slate-900 js-price-display">₹499</div>
@@ -610,9 +610,13 @@
                 <div id="admin-panel-pricing" class="hidden space-y-5">
                     <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm max-w-2xl">
                         <h4 class="text-base font-bold text-slate-900 mb-1 flex items-center gap-2">
-                            <i class="fa-solid fa-indian-rupee-sign text-brand-600"></i> Edit Test Series Pricing
+                            <i class="fa-solid fa-indian-rupee-sign text-brand-600"></i> Edit Exam-Wise Test Series Pricing
                         </h4>
-                        <p class="text-xs text-slate-500 mb-5">Changes immediately update the Navbar, Hero, Pricing Card, Checkout Modal, and UPI QR code across the entire portal.</p>
+                        <p class="text-xs text-slate-500 mb-4">Set price, MRP, title, and offer badge for each exam separately. Changes immediately update the Pricing Card and Checkout Modal.</p>
+                        <div class="mb-4">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Select Exam</label>
+                            <select id="admin-pricing-exam-select" onchange="loadExamPricingToForm()" class="js-exam-select w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold outline-none focus:border-brand-500"></select>
+                        </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <label class="block text-xs font-semibold text-slate-700 mb-1">Pro Pack Price (₹)</label>
@@ -624,7 +628,7 @@
                             </div>
                             <div class="sm:col-span-2">
                                 <label class="block text-xs font-semibold text-slate-700 mb-1">Pack Title</label>
-                                <input type="text" id="admin-input-title" value="Full Test Series Pack" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-brand-500">
+                                <input type="text" id="admin-input-title" value="Mahatransco Mock Full Test Series Pack" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-brand-500">
                             </div>
                             <div class="sm:col-span-2">
                                 <label class="block text-xs font-semibold text-slate-700 mb-1">Offer Badge Text</label>
@@ -845,6 +849,39 @@
                         </div>
                         <div id="qbank-list" class="space-y-2.5 max-h-72 overflow-y-auto custom-scroll pr-1"></div>
                     </div>
+
+                    <!-- Special Provision: Build a Test Series by Selecting Questions from Question Bank -->
+                    <div class="bg-white rounded-2xl p-6 border-2 border-indigo-200 shadow-sm space-y-4">
+                        <div>
+                            <h4 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                                <i class="fa-solid fa-layer-group text-indigo-600"></i> Create Test Series from Question Bank (Select Questions)
+                            </h4>
+                            <p class="text-xs text-slate-500 mt-0.5">Tick the questions you want below, choose the target exam, and publish it directly to the front page exam tab.</p>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-indigo-50/60 p-4 rounded-xl border border-indigo-100">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Target Exam Tab *</label>
+                                <select id="builder-target-exam" class="js-exam-select w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:border-brand-500"></select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Test Series Title *</label>
+                                <input type="text" id="builder-series-title" placeholder="e.g., Mahatransco Selected Mock #1" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:border-brand-500">
+                            </div>
+                            <div class="flex items-end">
+                                <button onclick="createSeriesFromSelected()" class="w-full px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition-colors">
+                                    <i class="fa-solid fa-rocket mr-1"></i> Publish Selected (<span id="builder-selected-count">0</span>)
+                                </button>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between text-xs text-slate-600">
+                            <span>Select questions to include:</span>
+                            <div class="flex gap-2">
+                                <button onclick="toggleSelectAllBuilder(true)" class="text-brand-600 font-bold hover:underline">Select All</button>
+                                <button onclick="toggleSelectAllBuilder(false)" class="text-slate-500 font-bold hover:underline">Clear</button>
+                            </div>
+                        </div>
+                        <div id="builder-q-list" class="space-y-2 max-h-72 overflow-y-auto custom-scroll pr-1"></div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -1037,7 +1074,7 @@
                         </div>
                     </div>
                     <div class="mt-6 flex flex-wrap justify-center gap-3">
-                        <button onclick="openCBTModal(currentTestMode)" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold">Re-Attempt Test</button>
+                        <button id="btn-reattempt-test" onclick="handleReattemptClick()" class="hidden px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold">Re-Attempt Test</button>
                         <button onclick="closeCBTModal()" class="px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold">Back to Portal</button>
                     </div>
                 </div>
@@ -1394,6 +1431,22 @@
                             <button onclick="handleStartPaidTest('full')" class="paid-test-btn px-5 py-2.5 rounded-xl ${isPaid ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-brand-600 hover:bg-brand-700'} text-white text-sm font-semibold shadow-sm transition-colors shrink-0">${isPaid ? 'Start Test' : 'Unlock & Start'}</button>
                         </div>
                     </div>
+                    ${customSeriesDB.filter(s => s.examId === exam.id).map(s => `
+                    <div class="bg-white rounded-2xl p-6 border border-indigo-200 shadow-sm hover:shadow-lg transition-all flex flex-col justify-between">
+                        <div>
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                                <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200"><i class="fa-solid fa-bolt mr-1"></i> Live Test Series</span>
+                                <span class="text-xs font-semibold text-slate-500">${s.questionCount} Qs • ${exam.durationMins} Mins</span>
+                            </div>
+                            <h4 class="text-lg sm:text-xl font-bold text-slate-900">${s.title}</h4>
+                            <p class="text-sm text-slate-600 mt-2">Added for ${exam.shortName} • Created ${s.createdAt}</p>
+                        </div>
+                        <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+                            <span class="text-xs font-medium text-emerald-600 font-semibold">${s.isFree ? 'Free Access' : 'PRO / Live'}</span>
+                            <button onclick="${s.isFree ? `openCBTModal('${s.id}')` : `handleStartPaidTest('${s.id}')`}" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition-colors shrink-0">Start Test</button>
+                        </div>
+                    </div>
+                    `).join('')}
                 </div>`;
         }
 
@@ -1509,7 +1562,7 @@
         const DEFAULT_PRICING = {
             price: 499,
             mrp: 999,
-            title: "Full Test Series Pack",
+            title: "Mahatransco Mock Full Test Series Pack",
             badge: "50% OFF — Launch Offer"
         };
 
@@ -1855,7 +1908,7 @@
                     : 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 transition-all flex items-center gap-1.5';
             });
             if (tab === 'exams') renderAdminExamsList();
-            if (tab === 'manual') { syncExamSelects(); renderQuestionBankList(); }
+            if (tab === 'manual') { syncExamSelects(); renderQuestionBankList(); renderBuilderQuestionList(); }
             if (tab === 'excel') { syncExamSelects(); renderExcelUploadedList(); }
         }
 
@@ -1937,9 +1990,14 @@
                     <td class="py-3 px-4 text-right font-bold text-slate-900">₹${s.amountPaid || 0}</td>
                     <td class="py-3 px-4 text-right font-mono text-xs font-bold text-brand-700">${typeof s.latestScore === 'number' ? `${s.latestScore} / ${s.maxScore || 150}` : 'Not Attempted'}</td>
                     <td class="py-3 px-4 text-center">
-                        <button onclick="toggleStudentAccess('${s.phone}')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${isPaid ? 'bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200' : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200'}">
-                            ${isPaid ? 'Revoke Access' : 'Grant PRO Access'}
-                        </button>
+                        <div class="flex flex-wrap items-center justify-center gap-1.5">
+                            <button onclick="toggleStudentAccess('${s.phone}')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors ${isPaid ? 'bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200' : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200'}">
+                                ${isPaid ? 'Revoke' : 'Grant PRO'}
+                            </button>
+                            <button onclick="allowStudentReattempt('${s.phone}')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition-colors" title="Allow this student to re-attempt tests">
+                                Allow Re-Attempt
+                            </button>
+                        </div>
                     </td>
                 </tr>`;
             }).join('') : `<tr><td colspan="8" class="py-8 text-center text-slate-400">No students match your search.</td></tr>`;
@@ -2149,7 +2207,8 @@
             if (document.getElementById('excel-series-title')) document.getElementById('excel-series-title').value = '';
             renderQuestionBankList();
             renderExcelUploadedList();
-            showToast(`Imported ${count} Qs for ${examName}${createSeries ? ` & created "${seriesTitle}"!` : '!'}`);
+            renderPublicExams();
+            showToast(`Imported ${count} Qs for ${examName}${createSeries ? ` & published "${seriesTitle}" LIVE!` : '!'}`);
         }
 
         function renderExcelUploadedList() {
@@ -2163,7 +2222,11 @@
                             <div class="font-bold text-slate-900 text-sm">${s.title}</div>
                             <div class="text-xs text-slate-500">Exam: <strong class="text-brand-700">${s.examName}</strong> • ${s.questionCount} Questions • Added ${s.createdAt}</div>
                         </div>
-                        <button onclick="openCBTModal('${s.id}')" class="px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shrink-0">Preview Test</button>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">LIVE on Front Page</span>
+                            <button onclick="openCBTModal('${s.id}')" class="px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold">Preview Test</button>
+                            <button onclick="deleteCustomSeries('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-bold" title="Remove Test Series"><i class="fa-solid fa-trash-can"></i></button>
+                        </div>
                     </div>
                 `).join('') : `<p class="text-xs text-slate-400">No Excel test series created yet. Upload a sheet above with "Create 1 Test Series" checked.</p>`;
             }
@@ -2324,15 +2387,18 @@
                 activeQuestions = questionBank.filter(q => q.seriesId === mode);
                 if (!activeQuestions.length) activeQuestions = [...questionBank];
             } else {
-                titleEl.textContent = "Mahatransco Mock Test Series (As per Pattern)";
-                activeQuestions = [...questionBank];
+                const _ex = examsDB.find(e => e.id === activeExamId);
+                titleEl.textContent = _ex ? `${_ex.name} (As per Pattern)` : "Mahatransco Mock Test Series (As per Pattern)";
+                const _exQs = questionBank.filter(q => !q.examId || q.examId === activeExamId);
+                activeQuestions = _exQs.length ? _exQs : [...questionBank];
             }
 
             currentIndex = 0;
             userAnswers = {};
             visited = new Set([0]);
             markedForReview = new Set();
-            totalAllocatedSeconds = activeQuestions.length * 90;
+            const _activeEx = examsDB.find(e => e.id === activeExamId);
+            totalAllocatedSeconds = _activeEx && _activeEx.durationMins ? (_activeEx.durationMins * 60) : (activeQuestions.length * 90);
             timeLeftSeconds = totalAllocatedSeconds;
             cbtActive = true;
 
@@ -2634,6 +2700,26 @@
                 renderAdminTable();
             }
 
+            // Record attempt for admin-controlled re-attempt
+            if (currentStudent && currentStudent.phone) {
+                const _amap = getAttemptsMap();
+                _amap[_getAttemptKey(currentStudent.phone, currentTestMode)] = true;
+                saveAttemptsMap(_amap);
+            }
+            const _reBtn = document.getElementById('btn-reattempt-test');
+            if (_reBtn) {
+                const allowed = currentStudent && currentStudent.phone && !!getReattemptAllowMap()[currentStudent.phone];
+                if (allowed) {
+                    _reBtn.classList.remove('hidden');
+                    _reBtn.disabled = false;
+                    _reBtn.className = "px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold";
+                    _reBtn.textContent = "Re-Attempt Test";
+                } else {
+                    _reBtn.classList.add('hidden');
+                    _reBtn.disabled = true;
+                }
+            }
+
             document.getElementById('cbt-exam-body').classList.add('hidden');
             document.getElementById('cbt-timer-box').classList.add('hidden');
             document.getElementById('cbt-result-body').classList.remove('hidden');
@@ -2790,6 +2876,207 @@
         }
 
         loadQuizSettingsToUI();
+
+        // ---- Exam-Wise Pricing Helpers ----
+        const EXAM_PRICING_KEY = 'emm_exam_pricing_v1';
+
+        function loadExamPricingMap() {
+            try {
+                const raw = localStorage.getItem(EXAM_PRICING_KEY);
+                if (raw) return JSON.parse(raw);
+            } catch (e) {}
+            return {};
+        }
+
+        function getPricingForExam(examId) {
+            const map = loadExamPricingMap();
+            if (map[examId]) return map[examId];
+            const ex = examsDB.find(e => e.id === examId);
+            return {
+                price: pricingConfig.price,
+                mrp: pricingConfig.mrp,
+                title: ex ? `${ex.shortName} Mock Full Test Series Pack` : pricingConfig.title,
+                badge: pricingConfig.badge
+            };
+        }
+
+        function loadExamPricingToForm() {
+            const sel = document.getElementById('admin-pricing-exam-select');
+            if (!sel) return;
+            const p = getPricingForExam(sel.value);
+            document.getElementById('admin-input-price').value = p.price;
+            document.getElementById('admin-input-mrp').value = p.mrp;
+            document.getElementById('admin-input-title').value = p.title;
+            document.getElementById('admin-input-badge').value = p.badge;
+        }
+
+        const _origSavePricingConfig = savePricingConfig;
+        savePricingConfig = function() {
+            const sel = document.getElementById('admin-pricing-exam-select');
+            const exId = sel ? sel.value : (activeExamId || 'mahatransco');
+            const pObj = {
+                price: Math.max(0, Number(document.getElementById('admin-input-price').value) || 0),
+                mrp: Math.max(0, Number(document.getElementById('admin-input-mrp').value) || 0),
+                title: document.getElementById('admin-input-title').value.trim() || "Mahatransco Mock Full Test Series Pack",
+                badge: document.getElementById('admin-input-badge').value.trim() || "Launch Offer"
+            };
+            const map = loadExamPricingMap();
+            map[exId] = pObj;
+            try { localStorage.setItem(EXAM_PRICING_KEY, JSON.stringify(map)); } catch (e) {}
+            if (exId === activeExamId) {
+                pricingConfig = { ...pObj };
+                try { localStorage.setItem(PRICING_KEY, JSON.stringify(pricingConfig)); } catch (e) {}
+            }
+            applyPricingToUI();
+            updateAuthUI();
+            const ex = examsDB.find(e => e.id === exId);
+            showToast(`Saved ${ex ? ex.shortName : exId} pricing: ₹${pObj.price}`);
+        };
+
+        loadExamPricingToForm();
+
+        // ---- Question Bank Test Series Builder & Live Sync ----
+        let builderSelectedIds = new Set();
+
+        function deleteCustomSeries(seriesId) {
+            customSeriesDB = customSeriesDB.filter(s => s.id !== seriesId);
+            persistCustomSeries();
+            renderExcelUploadedList();
+            renderPublicExams();
+            showToast("Test series removed from front page.");
+        }
+
+        function renderBuilderQuestionList() {
+            const listEl = document.getElementById('builder-q-list');
+            const countEl = document.getElementById('builder-selected-count');
+            if (countEl) countEl.textContent = builderSelectedIds.size;
+            if (!listEl) return;
+            listEl.innerHTML = questionBank.map((q, i) => {
+                const checked = builderSelectedIds.has(q.id);
+                return `
+                <label class="flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition-colors ${checked ? 'border-indigo-400 bg-indigo-50/50' : 'border-slate-200 bg-slate-50/50 hover:bg-slate-50'}">
+                    <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleBuilderQuestion(${q.id})" class="mt-1 rounded text-indigo-600">
+                    <div class="min-w-0 text-xs">
+                        <div class="font-bold text-slate-600">#${i + 1} • ${q.section} • <span class="text-emerald-700">+${q.marksPos}</span> / <span class="text-rose-600">-${q.marksNeg}</span></div>
+                        <div class="text-slate-800 font-medium break-words">${q.question}</div>
+                    </div>
+                </label>`;
+            }).join('');
+        }
+
+        function toggleBuilderQuestion(qId) {
+            if (builderSelectedIds.has(qId)) builderSelectedIds.delete(qId);
+            else builderSelectedIds.add(qId);
+            const countEl = document.getElementById('builder-selected-count');
+            if (countEl) countEl.textContent = builderSelectedIds.size;
+        }
+
+        function toggleSelectAllBuilder(selectAll) {
+            builderSelectedIds = selectAll ? new Set(questionBank.map(q => q.id)) : new Set();
+            renderBuilderQuestionList();
+        }
+
+        function createSeriesFromSelected() {
+            const ids = Array.from(builderSelectedIds);
+            if (!ids.length) {
+                showToast("Please tick at least 1 question from the Question Bank.", true);
+                return;
+            }
+            const targetExamId = document.getElementById('builder-target-exam')?.value || examsDB[0]?.id || 'mahatransco';
+            const examObj = examsDB.find(e => e.id === targetExamId);
+            const examName = examObj ? examObj.shortName : targetExamId;
+            const title = document.getElementById('builder-series-title')?.value.trim() || `${examName} Custom Test #${customSeriesDB.length + 1}`;
+            const seriesId = 'series_' + Date.now();
+
+            // Tag selected questions or copy them with this seriesId so they appear inside the new test
+            const selectedQs = questionBank.filter(q => ids.includes(q.id));
+            selectedQs.forEach(q => {
+                questionBank.push({
+                    ...q,
+                    id: Date.now() + Math.floor(Math.random() * 100000),
+                    examId: targetExamId,
+                    examName: examName,
+                    seriesId: seriesId,
+                    seriesTitle: title
+                });
+            });
+            persistQuestionBank();
+
+            customSeriesDB.unshift({
+                id: seriesId,
+                examId: targetExamId,
+                examName: examName,
+                title: title,
+                questionCount: selectedQs.length,
+                createdAt: new Date().toLocaleDateString('en-IN'),
+                isFree: false
+            });
+            persistCustomSeries();
+
+            builderSelectedIds = new Set();
+            if (document.getElementById('builder-series-title')) document.getElementById('builder-series-title').value = '';
+            renderBuilderQuestionList();
+            renderExcelUploadedList();
+            renderPublicExams();
+            showToast(`Published "${title}" LIVE under ${examName}!`);
+        }
+
+        renderBuilderQuestionList();
+
+        // ---- Admin-Controlled Test Re-Attempt System ----
+        const ATTEMPTS_KEY = 'emm_attempts_v1';
+        const REATTEMPT_ALLOW_KEY = 'emm_reattempts_v1';
+
+        function _getAttemptKey(phone, mode) {
+            return `${phone || 'guest'}__${activeExamId || 'mahatransco'}__${mode || 'full'}`;
+        }
+
+        function getAttemptsMap() {
+            try { return JSON.parse(localStorage.getItem(ATTEMPTS_KEY) || '{}'); } catch (e) { return {}; }
+        }
+        function saveAttemptsMap(map) {
+            try { localStorage.setItem(ATTEMPTS_KEY, JSON.stringify(map)); } catch (e) {}
+        }
+
+        function getReattemptAllowMap() {
+            try { return JSON.parse(localStorage.getItem(REATTEMPT_ALLOW_KEY) || '{}'); } catch (e) { return {}; }
+        }
+        function saveReattemptAllowMap(map) {
+            try { localStorage.setItem(REATTEMPT_ALLOW_KEY, JSON.stringify(map)); } catch (e) {}
+        }
+
+        function canStudentReattempt(phone, mode) {
+            if (!phone) return false;
+            const attempts = getAttemptsMap();
+            const key = _getAttemptKey(phone, mode);
+            if (!attempts[key]) return true; // first attempt is allowed
+            const allows = getReattemptAllowMap();
+            return !!allows[phone]; // admin granted re-attempt
+        }
+
+        function allowStudentReattempt(phone) {
+            const s = studentsDB.find(item => item.phone === phone);
+            const allows = getReattemptAllowMap();
+            allows[phone] = true;
+            saveReattemptAllowMap(allows);
+            showToast(`Re-attempt enabled by Admin for ${s ? s.name : phone}!`);
+        }
+
+        function handleReattemptClick() {
+            const phone = currentStudent ? currentStudent.phone : null;
+            if (!phone || !canStudentReattempt(phone, currentTestMode)) {
+                showToast("Re-attempt is locked. Please ask Admin to allow re-attempt.", true);
+                return;
+            }
+            // Consume the admin re-attempt permission for this student once used
+            const allows = getReattemptAllowMap();
+            if (allows[phone]) {
+                delete allows[phone];
+                saveReattemptAllowMap(allows);
+            }
+            openCBTModal(currentTestMode, true);
+        }
+
         // Initial Render
         applyPricingToUI();
         renderPublicExams();
