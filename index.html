@@ -101,7 +101,7 @@
                     <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
                         <a href="#home" class="hover:text-brand-600 transition-colors">Home</a>
                         <a href="#exam-series" class="hover:text-brand-600 transition-colors">Exam Series</a>
-                        <a href="#pricing" class="hover:text-brand-600 transition-colors">Pricing</a>
+                        <button onclick="openRankAnalysisModal()" class="hover:text-brand-600 transition-colors font-semibold flex items-center gap-1.5"><i class="fa-solid fa-ranking-star text-amber-500"></i> Rank Analysis</button>
 
                     </nav>
 
@@ -143,7 +143,7 @@
             <div id="mobile-menu" class="hidden md:hidden border-t border-slate-100 bg-white px-4 py-3 space-y-1.5 shadow-lg">
                 <a href="#home" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-brand-50">Home</a>
                 <a href="#exam-series" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-brand-50">Exam Series</a>
-                <a href="#pricing" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-brand-50">Pricing</a>
+                <button onclick="openRankAnalysisModal(); toggleMobileMenu(false);" class="w-full text-left block px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-brand-50 flex items-center gap-2"><i class="fa-solid fa-ranking-star text-amber-500"></i> Rank Analysis</button>
 
                 <div class="pt-2 border-t border-slate-100">
                     <div id="mobile-logged-out" class="space-y-2">
@@ -254,54 +254,8 @@
                     <p class="mt-2 text-slate-400 text-sm sm:text-base">Start free or upgrade to get complete access to all PRO mock tests on laptop and mobile.</p>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
-                    <!-- Free Starter Card -->
-                    <div class="bg-slate-800/70 rounded-2xl p-6 sm:p-7 border border-slate-700 flex flex-col justify-between">
-                        <div>
-                            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-700 text-slate-200">Free Starter</span>
-                            <h3 class="text-2xl font-bold mt-4">Starter Test Pack</h3>
-                            <div class="mt-3 flex items-baseline gap-2">
-                                <span class="text-4xl font-extrabold">₹0</span>
-                                <span class="text-sm text-slate-400">/ forever</span>
-                            </div>
-                            <p class="text-sm text-slate-400 mt-3">Experience our real CBT exam interface on laptop or mobile before enrolling.</p>
-                            <ul class="mt-6 space-y-3 text-sm text-slate-300">
-                                <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-emerald-400 shrink-0"></i> Free 10-Question Starter Mock Test</li>
-                                <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-emerald-400 shrink-0"></i> Live Official Pattern Negative Marking</li>
-                                <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-emerald-400 shrink-0"></i> Detailed Answer Review & Explanations</li>
-                                <li class="flex items-center gap-2.5 text-slate-500"><i class="fa-solid fa-lock shrink-0"></i> Full-Length PRO Mock Tests</li>
-                                <li class="flex items-center gap-2.5 text-slate-500"><i class="fa-solid fa-lock shrink-0"></i> Subject-Wise & Speed Drills</li>
-                            </ul>
-                        </div>
-                        <button onclick="openCBTModal('starter')" class="mt-8 w-full py-3 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-semibold text-sm transition-colors">
-                            Attempt Free Starter Test
-                        </button>
-                    </div>
-
-                    <!-- Paid Full Series Card -->
-                    <div class="bg-gradient-to-br from-brand-600 to-indigo-800 rounded-2xl p-6 sm:p-7 border-2 border-indigo-400/60 shadow-2xl shadow-brand-500/20 flex flex-col justify-between relative overflow-hidden">
-                        <div id="pricing-offer-badge" class="inline-block sm:absolute sm:top-4 sm:right-4 self-start mb-3 sm:mb-0 px-3 py-1 rounded-full bg-emerald-400 text-slate-950 text-xs font-extrabold uppercase tracking-wide">50% OFF — Launch Offer</div>
-                        <div>
-                            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-white/15 text-white">PRO Pass</span>
-                            <h3 id="pricing-pack-title" class="text-2xl font-bold mt-4">Mahatransco Mock Full Test Series Pack</h3>
-                            <div class="mt-3 flex items-baseline gap-2">
-                                <span id="pricing-current-price" class="text-4xl font-extrabold js-price-display">₹499</span>
-                                <span id="pricing-mrp-price" class="text-sm text-indigo-200 line-through">₹999</span>
-                                <span id="pricing-discount-pct" class="text-xs font-bold text-emerald-300">50% OFF</span>
-                            </div>
-                            <p class="text-sm text-indigo-100 mt-3">Complete preparation suite for Electrical Engineering AE & JE competitive exams.</p>
-                            <ul class="mt-6 space-y-3 text-sm text-white">
-                                <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-emerald-300 shrink-0"></i> All Mahatransco Full-Length & Sectional Tests</li>
-                                <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-emerald-300 shrink-0"></i> Designed Strictly As per Official Exam Pattern</li>
-                                <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-emerald-300 shrink-0"></i> Technical & Non-Technical Speed Drills</li>
-                                
-                                <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-emerald-300 shrink-0"></i> Laptop Keyboard Shortcuts + Mobile Sync</li>
-                            </ul>
-                        </div>
-                        <button id="pricing-buy-btn" onclick="handleBuyClick()" class="mt-8 w-full py-3.5 rounded-xl bg-white hover:bg-emerald-50 text-brand-700 font-extrabold text-sm shadow-lg transition-all flex items-center justify-center gap-2">
-                            <i class="fa-solid fa-bolt"></i> Unlock Full Series — <span class="js-price-display">₹499</span>
-                        </button>
-                    </div>
+                <div id="dynamic-pricing-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+                    <!-- Rendered dynamically from examsDB & exam-wise pricing -->
                 </div>
             </div>
         </section>
@@ -601,6 +555,12 @@
                             <div>
                                 <label class="block text-xs font-semibold text-slate-700 mb-1">Negative Marking (e.g. 0.25 or 0.55)</label>
                                 <input type="number" id="exam-input-neg" step="0.01" min="0" value="0.25" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:border-brand-500">
+                            </div>
+                            <div class="flex items-end">
+                                <label class="flex items-center gap-2 text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-2.5 rounded-xl w-full cursor-pointer">
+                                    <input type="checkbox" id="exam-input-free-mock" checked class="rounded text-emerald-600">
+                                    <span>Include Free Mock (Free Access to All)</span>
+                                </label>
                             </div>
                             <div class="sm:col-span-2">
                                 <label class="block text-xs font-semibold text-slate-700 mb-1">Description / Exam Pattern Note</label>
@@ -1141,6 +1101,48 @@
         </div>
     </div>
 
+
+    <!-- ==================== RANK ANALYSIS MODAL (Test-Wise & Overall Rank) ==================== -->
+    <div id="rank-analysis-modal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-6">
+        <div class="bg-white rounded-2xl w-full max-w-4xl max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-9 h-9 rounded-xl bg-amber-500 flex items-center justify-center shrink-0"><i class="fa-solid fa-ranking-star"></i></div>
+                    <div class="truncate">
+                        <h3 class="font-bold text-base sm:text-lg truncate">Rank Analysis</h3>
+                        <p class="text-xs text-slate-400 truncate">Test-Wise Rank & Overall Leaderboard</p>
+                    </div>
+                </div>
+                <button onclick="closeRankAnalysisModal()" class="px-3.5 py-1.5 rounded-lg bg-white/10 hover:bg-rose-600 text-xs font-semibold transition-colors shrink-0">
+                    Close
+                </button>
+            </div>
+            <div class="flex-1 overflow-y-auto custom-scroll p-4 sm:p-6 bg-slate-50 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-1.5 bg-white p-1 rounded-xl border border-slate-200 text-xs font-bold">
+                        <button onclick="renderRankAnalysisModal('overall')" id="ra-btn-overall" class="px-3.5 py-2 rounded-lg bg-brand-600 text-white shadow-sm">Overall Rank</button>
+                        <button onclick="renderRankAnalysisModal('test')" id="ra-btn-test" class="px-3.5 py-2 rounded-lg text-slate-600 hover:bg-slate-100">Test-Wise Rank</button>
+                    </div>
+                    <select id="ra-exam-select" onchange="renderRankAnalysisModal('test')" class="hidden px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold outline-none focus:border-brand-500"></select>
+                </div>
+                <div class="overflow-x-auto custom-scroll border border-slate-200 rounded-xl bg-white">
+                    <table class="w-full min-w-[520px] text-left text-xs sm:text-sm border-collapse">
+                        <thead class="bg-slate-100 text-slate-600 font-bold">
+                            <tr>
+                                <th class="py-2.5 px-3">Rank & Prize</th>
+                                <th class="py-2.5 px-3">Student</th>
+                                <th class="py-2.5 px-3 text-right">Score</th>
+                                <th class="py-2.5 px-3 text-right">Accuracy</th>
+                                <th class="py-2.5 px-3 text-right">Time</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ra-table-body" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Toast Notification -->
     <div id="toast" class="fixed bottom-5 right-5 z-[70] hidden bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl text-sm font-medium flex items-center gap-2.5 border border-slate-700 max-w-[90vw]">
         <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 shrink-0"></i>
@@ -1167,7 +1169,8 @@
                 totalQs: 130,
                 totalMarks: 150,
                 durationMins: 120,
-                negMark: 0.55
+                negMark: 0.55,
+                freeMock: true
             },
             {
                 id: 'mahagenco',
@@ -1179,7 +1182,8 @@
                 totalQs: 100,
                 totalMarks: 100,
                 durationMins: 120,
-                negMark: 0.25
+                negMark: 0.25,
+                freeMock: true
             },
             {
                 id: 'msedcl',
@@ -1191,7 +1195,8 @@
                 totalQs: 130,
                 totalMarks: 150,
                 durationMins: 120,
-                negMark: 0.25
+                negMark: 0.25,
+                freeMock: true
             },
             {
                 id: 'ssc_rrb',
@@ -1203,7 +1208,8 @@
                 totalQs: 100,
                 totalMarks: 100,
                 durationMins: 90,
-                negMark: 0.25
+                negMark: 0.25,
+                freeMock: true
             }
         ];
 
@@ -1392,29 +1398,37 @@
                         Shortcuts: <kbd class="px-1.5 py-0.5 bg-white rounded border font-mono text-[11px]">1-4</kbd> Select • <kbd class="px-1.5 py-0.5 bg-white rounded border font-mono text-[11px]">P</kbd>/<kbd class="px-1.5 py-0.5 bg-white rounded border font-mono text-[11px]">N</kbd> Nav • <kbd class="px-1.5 py-0.5 bg-white rounded border font-mono text-[11px]">S</kbd> Save
                     </div>
                 </div>
-                <!-- Tests inside this exam only (nested under the exam tab) -->
-                <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
-                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                        <h4 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
-                            <i class="fa-solid fa-folder-open text-brand-600"></i> ${exam.shortName} — Available Tests
-                        </h4>
-                        <span class="text-[11px] font-semibold text-slate-500">Negative Marking: -${exam.negMark !== undefined ? exam.negMark : 0.25} per wrong answer</span>
-                    </div>
+                <!-- Tests inside this exam (Hidden inside a clickable tab button until opened) -->
+                <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-4">
+                    <button onclick="toggleExamTestsTab('${exam.id}')" class="w-full flex flex-wrap items-center justify-between gap-2 text-left py-1.5 px-2 rounded-xl hover:bg-slate-50 transition-colors">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-8 h-8 rounded-lg bg-brand-50 text-brand-600 flex items-center justify-center text-sm shrink-0">
+                                <i class="fa-solid ${isExamTestsOpen(exam.id) ? 'fa-folder-open' : 'fa-folder'}"></i>
+                            </span>
+                            <div>
+                                <h4 class="text-sm sm:text-base font-bold text-slate-900">${exam.shortName} — Test Series Tab (${(isStarterTestVisible() ? 1 : 0) + customSeriesDB.filter(s => s.examId === exam.id).length} Tests)</h4>
+                                <p class="text-[11px] text-slate-500">${isExamTestsOpen(exam.id) ? 'Tap to hide tests' : 'Tap here to open & view tests'} • Neg: -${exam.negMark !== undefined ? exam.negMark : 0.25}</p>
+                            </div>
+                        </div>
+                        <span class="px-3 py-1 rounded-lg text-xs font-bold ${isExamTestsOpen(exam.id) ? 'bg-slate-200 text-slate-700' : 'bg-brand-600 text-white'}">
+                            ${isExamTestsOpen(exam.id) ? 'Hide Tests ▲' : 'Open Tests ▼'}
+                        </span>
+                    </button>
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <!-- Free Starter (Strictly 10 starter questions, NOT whole questionBank) -->
-                        ${isStarterTestVisible() ? `<div class="rounded-xl p-5 border-2 border-emerald-500/30 bg-emerald-50/20 flex flex-col justify-between">
+                    <div class="${isExamTestsOpen(exam.id) ? 'grid' : 'hidden'} grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
+                        <!-- Free Mock for this exam (Free Access to All) -->
+                        ${(exam.freeMock !== false && isStarterTestVisible()) ? `<div class="rounded-xl p-5 border-2 border-emerald-500/30 bg-emerald-50/20 flex flex-col justify-between">
                             <div>
                                 <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800"><i class="fa-solid fa-lock-open mr-1"></i> Free Starter</span>
+                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800"><i class="fa-solid fa-lock-open mr-1"></i> Free Mock • Open to All</span>
                                     <span class="text-xs font-semibold text-slate-500">10 Qs • 13.5 Marks</span>
                                 </div>
-                                <h5 class="text-base font-bold text-slate-900">Starter Mock Test (As per Pattern)</h5>
-                                <p class="text-xs text-slate-600 mt-1.5">Experience ${exam.shortName} CBT exam mode with instant scorecard and answer review.</p>
+                                <h5 class="text-base font-bold text-slate-900">${exam.shortName} Free Mock Test</h5>
+                                <p class="text-xs text-slate-600 mt-1.5">Free access to all students. Experience ${exam.shortName} CBT exam mode with instant review.</p>
                             </div>
                             <div class="mt-4 pt-3 border-t border-emerald-100 flex items-center justify-between gap-2">
-                                <span class="text-xs font-semibold text-emerald-700">10 Sample Qs</span>
-                                <button onclick="openCBTModal('starter')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors shrink-0">Start Free Test</button>
+                                <span class="text-xs font-semibold text-emerald-700">Free Access</span>
+                                <button onclick="openCBTModal('starter')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors shrink-0">Start Free Mock</button>
                             </div>
                         </div>` : ''}
 
@@ -1461,7 +1475,7 @@
                             <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-brand-50 text-brand-700 border border-brand-200">${ex.badge}</span>
                         </div>
                         <p class="text-xs text-slate-600 break-words">${ex.description}</p>
-                        <div class="text-[11px] font-mono text-slate-500">${ex.totalQs} Qs • ${ex.totalMarks} Marks • ${ex.durationMins} Mins • Neg: -${ex.negMark !== undefined ? ex.negMark : 0.25} • Tab: ${ex.shortName}</div>
+                        <div class="text-[11px] font-mono text-slate-500">${ex.totalQs} Qs • ${ex.totalMarks} Marks • ${ex.durationMins} Mins • Neg: -${ex.negMark !== undefined ? ex.negMark : 0.25} • Tab: ${ex.shortName} • ${ex.freeMock !== false ? 'Free Mock: ON' : 'Free Mock: OFF'}</div>
                     </div>
                     <div class="flex items-center gap-2 shrink-0">
                         <button onclick="openAdminPreviewTest('${ex.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition-colors" title="Attempt test as Admin (no rank/leaderboard saved)">
@@ -1490,6 +1504,7 @@
             document.getElementById('exam-input-marks').value = ex.totalMarks;
             document.getElementById('exam-input-duration').value = ex.durationMins;
             document.getElementById('exam-input-neg').value = ex.negMark !== undefined ? ex.negMark : 0.25;
+            if (document.getElementById('exam-input-free-mock')) document.getElementById('exam-input-free-mock').checked = ex.freeMock !== false;
             document.getElementById('exam-input-desc').value = ex.description;
             document.getElementById('exam-form-heading').innerHTML = `<i class="fa-solid fa-pen-to-square text-brand-600"></i> Editing: ${ex.shortName}`;
             document.getElementById('exam-save-btn').innerHTML = `<i class="fa-solid fa-floppy-disk"></i> Update Exam Series`;
@@ -1506,6 +1521,7 @@
             document.getElementById('exam-input-marks').value = 150;
             document.getElementById('exam-input-duration').value = 120;
             document.getElementById('exam-input-neg').value = 0.25;
+            if (document.getElementById('exam-input-free-mock')) document.getElementById('exam-input-free-mock').checked = true;
             document.getElementById('exam-input-desc').value = '';
             document.getElementById('exam-form-heading').innerHTML = `<i class="fa-solid fa-layer-group text-brand-600"></i> Add New Exam Test Series`;
             document.getElementById('exam-save-btn').innerHTML = `<i class="fa-solid fa-plus"></i> Save Exam Series`;
@@ -1530,6 +1546,7 @@
                 totalMarks: Number(document.getElementById('exam-input-marks').value) || 100,
                 durationMins: Number(document.getElementById('exam-input-duration').value) || 120,
                 negMark: Math.max(0, Number(document.getElementById('exam-input-neg').value) || 0),
+                freeMock: document.getElementById('exam-input-free-mock') ? document.getElementById('exam-input-free-mock').checked : true,
                 description: document.getElementById('exam-input-desc').value.trim() || 'As per latest official exam pattern.'
             };
 
@@ -1547,6 +1564,7 @@
             renderPublicExams();
             renderAdminExamsList();
             syncExamSelects();
+            renderIndividualPricingCards();
         }
 
         function deleteExam(id) {
@@ -1559,6 +1577,7 @@
             renderPublicExams();
             renderAdminExamsList();
             syncExamSelects();
+            renderIndividualPricingCards();
             showToast("Exam series deleted.");
         }
 
@@ -1869,7 +1888,11 @@
             });
         }
 
-        function handleBuyClick() {
+        let checkoutTargetExamId = null;
+        function handleBuyClick(examId) {
+            if (examId) checkoutTargetExamId = examId;
+            else checkoutTargetExamId = activeExamId || (examsDB[0] && examsDB[0].id) || 'mahatransco';
+
             if (!currentStudent) {
                 pendingAction = 'buy';
                 openAuthModal();
@@ -1878,6 +1901,15 @@
             if (currentStudent.plan === "Paid - Full Series") {
                 showToast("You already own the Full Test Series!");
                 return;
+            }
+            const p = getPricingForExam(checkoutTargetExamId);
+            const titleEl = document.getElementById('checkout-pack-title');
+            if (titleEl) titleEl.textContent = p.title;
+            const priceEl = document.getElementById('checkout-price-display');
+            if (priceEl) priceEl.textContent = `₹${p.price}`;
+            const qrImg = document.getElementById('checkout-qr-img');
+            if (qrImg && qrImg.src.includes('placehold.co')) {
+                qrImg.src = `https://placehold.co/180x180/1e1b4b/ffffff?text=UPI+QR+CODE%0A%E2%82%B9${p.price}`;
             }
             document.getElementById('checkout-student-phone').textContent = `+91 ${currentStudent.phone} (${currentStudent.name})`;
             switchPayTab('qr');
@@ -1888,10 +1920,12 @@
         }
         function confirmPayment() {
             if (!currentStudent) return;
+            const targetId = checkoutTargetExamId || activeExamId || 'mahatransco';
+            const boughtPricing = getPricingForExam(targetId);
+            const boughtExam = examsDB.find(e => e.id === targetId);
             currentStudent.plan = "Paid - Full Series";
-            currentStudent.amountPaid = pricingConfig.price;
-            const boughtExam = examsDB.find(e => e.id === activeExamId);
-            currentStudent.purchasedSeries = boughtExam ? boughtExam.name : pricingConfig.title;
+            currentStudent.amountPaid = boughtPricing.price;
+            currentStudent.purchasedSeries = boughtExam ? boughtExam.name : boughtPricing.title;
             const idx = studentsDB.findIndex(s => s.phone === currentStudent.phone);
             if (idx >= 0) studentsDB[idx] = currentStudent;
             persistStudents();
@@ -2965,6 +2999,7 @@
             }
             applyPricingToUI();
             updateAuthUI();
+            renderIndividualPricingCards();
             const ex = examsDB.find(e => e.id === exId);
             showToast(`Saved ${ex ? ex.shortName : exId} pricing: ₹${pObj.price}`);
         };
@@ -3184,6 +3219,138 @@
         }
 
         updateStarterToggleBtn();
+
+        // ---- Exam Tests Inner Tab Toggle ----
+        let openExamTestsTabs = {};
+        function isExamTestsOpen(examId) {
+            return !!openExamTestsTabs[examId];
+        }
+        function toggleExamTestsTab(examId) {
+            openExamTestsTabs[examId] = !openExamTestsTabs[examId];
+            renderPublicExams();
+        }
+
+        // ---- Rank Analysis Modal (Navbar) ----
+        function openRankAnalysisModal() {
+            const sel = document.getElementById('ra-exam-select');
+            if (sel) {
+                sel.innerHTML = examsDB.map(ex => `<option value="${ex.id}">${ex.shortName}</option>`).join('') + '<option value="daily_quiz">Daily Quiz</option>';
+            }
+            document.getElementById('rank-analysis-modal').classList.remove('hidden');
+            renderRankAnalysisModal('overall');
+        }
+        function closeRankAnalysisModal() {
+            document.getElementById('rank-analysis-modal').classList.add('hidden');
+        }
+        function renderRankAnalysisModal(view) {
+            const btnO = document.getElementById('ra-btn-overall');
+            const btnT = document.getElementById('ra-btn-test');
+            const sel = document.getElementById('ra-exam-select');
+            if (btnO && btnT) {
+                btnO.className = view === 'overall' ? 'px-3.5 py-2 rounded-lg bg-brand-600 text-white shadow-sm' : 'px-3.5 py-2 rounded-lg text-slate-600 hover:bg-slate-100';
+                btnT.className = view === 'test' ? 'px-3.5 py-2 rounded-lg bg-brand-600 text-white shadow-sm' : 'px-3.5 py-2 rounded-lg text-slate-600 hover:bg-slate-100';
+            }
+            if (sel) sel.classList.toggle('hidden', view !== 'test');
+
+            let rows = [];
+            try {
+                const all = JSON.parse(localStorage.getItem(LEADERBOARD_KEY) || '{}');
+                if (view === 'overall') {
+                    const agg = {};
+                    Object.values(all).forEach(list => {
+                        if (!Array.isArray(list)) return;
+                        list.forEach(item => {
+                            const key = item.name;
+                            if (!agg[key]) agg[key] = { name: key, score: 0, maxScore: 0, accSum: 0, count: 0, timeSec: 0, isYou: !!item.isYou };
+                            agg[key].score += Number(item.score) || 0;
+                            agg[key].maxScore += Number(item.maxScore) || 0;
+                            agg[key].accSum += Number(item.accuracy) || 0;
+                            agg[key].count++;
+                            agg[key].timeSec += Number(item.timeSec) || 0;
+                        });
+                    });
+                    rows = Object.values(agg).map(a => ({ ...a, accuracy: Math.round(a.accSum / Math.max(1, a.count)) }))
+                        .sort((a, b) => (b.score - a.score) || (a.timeSec - b.timeSec));
+                } else {
+                    const chosenId = sel ? sel.value : (activeExamId || 'mahatransco');
+                    rows = getExamLeaderboard(chosenId);
+                }
+            } catch (e) {}
+
+            const tbody = document.getElementById('ra-table-body');
+            if (!tbody) return;
+            tbody.innerHTML = rows.length ? rows.map((item, i) => `
+                <tr class="${item.isYou ? 'bg-indigo-50 font-bold' : 'hover:bg-slate-50'}">
+                    <td class="py-2.5 px-3 font-mono">${i === 0 ? '🏆 #1 <span class="ml-1 px-1.5 py-0.5 text-[10px] rounded bg-amber-100 text-amber-800 font-bold">1st Prize</span>' : i === 1 ? '🥈 #2 <span class="ml-1 px-1.5 py-0.5 text-[10px] rounded bg-slate-200 text-slate-700 font-bold">2nd Prize</span>' : i === 2 ? '🥉 #3 <span class="ml-1 px-1.5 py-0.5 text-[10px] rounded bg-orange-100 text-orange-800 font-bold">3rd Prize</span>' : '#' + (i + 1)}</td>
+                    <td class="py-2.5 px-3 text-slate-900">${item.name}</td>
+                    <td class="py-2.5 px-3 text-right font-mono text-brand-700">${Number(item.score).toFixed(2)} / ${Number(item.maxScore).toFixed(1)}</td>
+                    <td class="py-2.5 px-3 text-right">${item.accuracy}%</td>
+                    <td class="py-2.5 px-3 text-right font-mono text-slate-600">${formatSecs(item.timeSec)}</td>
+                </tr>
+            `).join('') : `<tr><td colspan="5" class="py-8 text-center text-slate-400">No rank data available yet.</td></tr>`;
+        }
+
+
+        // ---- Individual Exam-Wise Pricing Cards on Main Page ----
+        function renderIndividualPricingCards() {
+            const grid = document.getElementById('dynamic-pricing-grid');
+            if (!grid) return;
+            const isPaid = currentStudent && currentStudent.plan === "Paid - Full Series";
+
+            const freeCard = `
+                <div class="bg-slate-800/70 rounded-2xl p-6 sm:p-7 border border-slate-700 flex flex-col justify-between">
+                    <div>
+                        <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-700 text-slate-200">Free Starter</span>
+                        <h3 class="text-xl sm:text-2xl font-bold mt-4">Starter Test Pack</h3>
+                        <div class="mt-3 flex items-baseline gap-2">
+                            <span class="text-4xl font-extrabold">₹0</span>
+                            <span class="text-sm text-slate-400">/ forever</span>
+                        </div>
+                        <p class="text-sm text-slate-400 mt-3">Experience our real CBT exam interface on laptop or mobile before enrolling.</p>
+                        <ul class="mt-6 space-y-2.5 text-sm text-slate-300">
+                            <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-emerald-400 shrink-0"></i> Free 10-Question Starter Mock Test</li>
+                            <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-emerald-400 shrink-0"></i> Live Official Pattern Negative Marking</li>
+                            <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-emerald-400 shrink-0"></i> Detailed Answer Review & Explanations</li>
+                        </ul>
+                    </div>
+                    <button onclick="openCBTModal('starter')" class="mt-7 w-full py-3 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-semibold text-sm transition-colors">
+                        Attempt Free Starter Test
+                    </button>
+                </div>`;
+
+            const examCards = examsDB.map(ex => {
+                const p = getPricingForExam(ex.id);
+                const pct = p.mrp > p.price && p.mrp > 0
+                    ? Math.round(((p.mrp - p.price) / p.mrp) * 100)
+                    : 0;
+                const neg = ex.negMark !== undefined ? ex.negMark : 0.25;
+                return `
+                <div class="bg-gradient-to-br from-brand-600 to-indigo-800 rounded-2xl p-6 sm:p-7 border-2 border-indigo-400/60 shadow-xl shadow-brand-500/20 flex flex-col justify-between relative overflow-hidden">
+                    <div class="inline-block self-start mb-2 px-3 py-1 rounded-full bg-emerald-400 text-slate-950 text-[11px] font-extrabold uppercase tracking-wide">${p.badge || 'PRO Offer'}</div>
+                    <div>
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/15 text-white">${ex.badge || 'AE / JE Electrical'}</span>
+                        <h3 class="text-xl sm:text-2xl font-bold mt-3 leading-snug">${p.title}</h3>
+                        <div class="mt-3 flex items-baseline gap-2 flex-wrap">
+                            <span class="text-4xl font-extrabold">₹${p.price}</span>
+                            ${p.mrp > p.price ? `<span class="text-sm text-indigo-200 line-through">₹${p.mrp}</span>` : ''}
+                            ${pct > 0 ? `<span class="text-xs font-bold text-emerald-300">${pct}% OFF</span>` : ''}
+                        </div>
+                        <p class="text-xs sm:text-sm text-indigo-100 mt-3">${ex.description || 'Designed strictly as per latest official exam pattern.'}</p>
+                        <ul class="mt-5 space-y-2.5 text-sm text-white">
+                            <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-emerald-300 shrink-0"></i> ${ex.totalQs} Questions • ${ex.totalMarks} Marks</li>
+                            <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-emerald-300 shrink-0"></i> ${ex.durationMins} Mins • Neg Marking: -${neg}</li>
+                            <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-emerald-300 shrink-0"></i> Laptop Keyboard Shortcuts + Mobile Sync</li>
+                        </ul>
+                    </div>
+                    <button onclick="handleBuyClick('${ex.id}')" ${isPaid ? 'disabled' : ''} class="mt-7 w-full py-3.5 rounded-xl bg-white hover:bg-emerald-50 text-brand-700 font-extrabold text-sm shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-75">
+                        ${isPaid ? '<i class="fa-solid fa-circle-check"></i> PRO Active' : `<i class="fa-solid fa-bolt"></i> Unlock ${ex.shortName} — ₹${p.price}`}
+                    </button>
+                </div>`;
+            }).join('');
+
+            grid.innerHTML = freeCard + examCards;
+        }
+
         // Initial Render
         applyPricingToUI();
         renderPublicExams();
