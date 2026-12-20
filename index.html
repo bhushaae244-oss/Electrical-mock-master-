@@ -499,6 +499,53 @@
                     </span>
                 </div>
 
+                <!-- TAB 1: Students & Access -->
+                <div id="admin-panel-students" class="space-y-5">
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                            <div class="text-xs font-semibold text-slate-500">Total Students</div>
+                            <div id="stat-total-students" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+                        </div>
+                        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                            <div class="text-xs font-semibold text-slate-500">Paid (PRO)</div>
+                            <div id="stat-paid-students" class="text-2xl font-extrabold text-emerald-600 mt-1">0</div>
+                        </div>
+                        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                            <div class="text-xs font-semibold text-slate-500">Total Revenue</div>
+                            <div id="stat-total-revenue" class="text-2xl font-extrabold text-brand-600 mt-1">₹0</div>
+                        </div>
+                        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                            <div class="text-xs font-semibold text-slate-500">Avg. Score</div>
+                            <div id="stat-avg-score" class="text-2xl font-extrabold text-amber-600 mt-1">0</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <input type="text" id="admin-search" oninput="renderAdminTable()" placeholder="Search by name or +91 number..." class="w-full sm:w-72 px-3.5 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:border-brand-500">
+                            <button onclick="exportStudentsCSV()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-1.5 shrink-0">
+                                <i class="fa-solid fa-file-csv"></i> Export CSV
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto custom-scroll border border-slate-200 rounded-xl">
+                            <table class="w-full min-w-[700px] text-left text-xs sm:text-sm border-collapse">
+                                <thead class="bg-slate-100 text-slate-600 font-bold">
+                                    <tr>
+                                        <th class="py-3 px-4">Student</th>
+                                        <th class="py-3 px-4">Mobile</th>
+                                        <th class="py-3 px-4">Plan</th>
+                                        <th class="py-3 px-4">Registered</th>
+                                        <th class="py-3 px-4 text-right">Paid</th>
+                                        <th class="py-3 px-4 text-right">Latest Score</th>
+                                        <th class="py-3 px-4 text-center">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-table-body" class="divide-y divide-slate-100 bg-white"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- TAB: Manage Exams & Series (NEW) -->
                 <div id="admin-panel-exams" class="hidden space-y-5">
                     <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
@@ -649,6 +696,9 @@
                     <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
                         <div>
                             <h4 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                                <i class="fa-solid fa-circle-plus text-brand-600"></i> Add Question Manually
+                            </h4>
+                        </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                             <div>
                                 <label class="block text-xs font-semibold text-slate-700 mb-1">Exam Branch</label>
@@ -875,7 +925,25 @@
                             <div id="res-accuracy" class="text-2xl font-extrabold text-amber-700 mt-1">0%</div>
                         </div>
                     </div>
-                    <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-left text-xs">
+                    <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-left text-xs">
+                        <div class="bg-indigo-50 border border-indigo-200 rounded-xl px-4 py-3 flex items-center justify-between">
+                            <span class="font-semibold text-indigo-800"><i class="fa-solid fa-trophy text-amber-500 mr-1.5"></i> Your Rank</span>
+                            <span id="res-rank" class="font-mono font-extrabold text-indigo-900">#1 / 5</span>
+                        </div>
+                        <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-3 flex items-center justify-between">
+                            <span class="font-semibold text-emerald-800"><i class="fa-solid fa-chart-line text-emerald-600 mr-1.5"></i> Percentile</span>
+                            <span id="res-percentile" class="font-mono font-extrabold text-emerald-900">100%</span>
+                        </div>
+                        <div class="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 flex items-center justify-between">
+                            <span class="font-semibold text-amber-800"><i class="fa-solid fa-stopwatch text-amber-600 mr-1.5"></i> Total Time</span>
+                            <span id="res-total-time" class="font-mono font-extrabold text-amber-900">0m 0s</span>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 flex items-center justify-between">
+                            <span class="font-semibold text-slate-700"><i class="fa-solid fa-gauge-high text-brand-600 mr-1.5"></i> Avg Time / Q</span>
+                            <span id="res-avg-time" class="font-mono font-extrabold text-slate-900">0s</span>
+                        </div>
+                    </div>
+                    <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3 text-left text-xs">
                         <div class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 flex items-center justify-between">
                             <span class="font-semibold text-slate-700"><i class="fa-solid fa-bolt text-brand-600 mr-1.5"></i> Technical (+2.2 / -0.55)</span>
                             <span id="res-tech-score" class="font-mono font-bold text-brand-700">0 / 11</span>
@@ -886,7 +954,54 @@
                         </div>
                     </div>
                     <div class="mt-6 flex flex-wrap justify-center gap-3">
+                        <button onclick="openCBTModal(currentTestMode)" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold">Re-Attempt Test</button>
                         <button onclick="closeCBTModal()" class="px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold">Back to Portal</button>
+                    </div>
+                </div>
+
+                <!-- Topic-Wise Analysis -->
+                <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm">
+                    <h3 class="text-base sm:text-lg font-bold text-slate-900 mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-chart-pie text-brand-600"></i> Topic-Wise Analysis (Marks, Accuracy & Time)
+                    </h3>
+                    <div class="overflow-x-auto custom-scroll border border-slate-200 rounded-xl">
+                        <table class="w-full min-w-[600px] text-left text-xs sm:text-sm border-collapse">
+                            <thead class="bg-slate-100 text-slate-600 font-bold">
+                                <tr>
+                                    <th class="py-2.5 px-3">Topic / Section</th>
+                                    <th class="py-2.5 px-3 text-center">Qs</th>
+                                    <th class="py-2.5 px-3 text-center">Correct</th>
+                                    <th class="py-2.5 px-3 text-center">Wrong</th>
+                                    <th class="py-2.5 px-3 text-right">Marks</th>
+                                    <th class="py-2.5 px-3 text-right">Accuracy</th>
+                                    <th class="py-2.5 px-3 text-right">Time</th>
+                                </tr>
+                            </thead>
+                            <tbody id="topic-analysis-body" class="divide-y divide-slate-100 bg-white"></tbody>
+                        </table>
+                    </div>
+                    <div id="weak-topic-tip" class="mt-3 hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-medium"></div>
+                </div>
+
+                <!-- Exam-Wise Toppers Leaderboard -->
+                <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm">
+                    <h3 class="text-base sm:text-lg font-bold text-slate-900 mb-1 flex items-center gap-2">
+                        <i class="fa-solid fa-ranking-star text-amber-500"></i> Exam-Wise Toppers Leaderboard
+                    </h3>
+                    <p class="text-xs text-slate-500 mb-3" id="leaderboard-exam-label">Showing ranks for current exam</p>
+                    <div class="overflow-x-auto custom-scroll border border-slate-200 rounded-xl">
+                        <table class="w-full min-w-[520px] text-left text-xs sm:text-sm border-collapse">
+                            <thead class="bg-slate-100 text-slate-600 font-bold">
+                                <tr>
+                                    <th class="py-2.5 px-3">Rank</th>
+                                    <th class="py-2.5 px-3">Student</th>
+                                    <th class="py-2.5 px-3 text-right">Score</th>
+                                    <th class="py-2.5 px-3 text-right">Accuracy</th>
+                                    <th class="py-2.5 px-3 text-right">Time</th>
+                                </tr>
+                            </thead>
+                            <tbody id="leaderboard-body" class="divide-y divide-slate-100 bg-white"></tbody>
+                        </table>
                     </div>
                 </div>
 
@@ -1203,6 +1318,24 @@
             renderAdminExamsList();
             syncExamSelects();
             showToast("Exam series deleted.");
+        }
+
+        const DEFAULT_PRICING = {
+            price: 499,
+            mrp: 999,
+            title: "Full Test Series Pack",
+            badge: "50% OFF — Launch Offer"
+        };
+
+        function loadPricing() {
+            try {
+                const raw = localStorage.getItem(PRICING_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed.price === 'number') return parsed;
+                }
+            } catch (e) {}
+            return { ...DEFAULT_PRICING };
         }
 
         let pricingConfig = loadPricing();
@@ -1869,16 +2002,65 @@
         }
 
         // ---- 9. CBT Exam Engine ----
+        const LEADERBOARD_KEY = 'emm_leaderboard_v1';
         let activeQuestions = [...questionBank];
+        let currentTestMode = 'full';
         let currentIndex = 0;
         let userAnswers = {};
         let visited = new Set();
         let markedForReview = new Set();
         let timerInterval = null;
         let timeLeftSeconds = 15 * 60;
+        let totalAllocatedSeconds = 15 * 60;
+        let questionTimes = {};
+        let questionEnterTs = Date.now();
         let cbtActive = false;
 
+        function recordCurrentQuestionTime() {
+            const q = activeQuestions[currentIndex];
+            if (!q) return;
+            const elapsed = Math.max(0, Math.round((Date.now() - questionEnterTs) / 1000));
+            questionTimes[q.id] = (questionTimes[q.id] || 0) + elapsed;
+            questionEnterTs = Date.now();
+        }
+
+        function formatSecs(sec) {
+            const s = Math.max(0, Math.round(sec));
+            const m = Math.floor(s / 60);
+            const r = s % 60;
+            return m > 0 ? `${m}m ${r}s` : `${r}s`;
+        }
+
+        function getExamLeaderboard(examId) {
+            try {
+                const all = JSON.parse(localStorage.getItem(LEADERBOARD_KEY) || '{}');
+                if (Array.isArray(all[examId]) && all[examId].length) return all[examId];
+            } catch (e) {}
+            return [
+                { name: "Aditya Kulkarni", score: 11.4, maxScore: 13.5, accuracy: 90, timeSec: 520, isYou: false },
+                { name: "Priya Deshmukh", score: 10.35, maxScore: 13.5, accuracy: 80, timeSec: 610, isYou: false },
+                { name: "Snehal Patil", score: 8.75, maxScore: 13.5, accuracy: 70, timeSec: 690, isYou: false }
+            ];
+        }
+
+        function saveExamLeaderboard(examId, entry) {
+            try {
+                const all = JSON.parse(localStorage.getItem(LEADERBOARD_KEY) || '{}');
+                const list = getExamLeaderboard(examId).map(x => ({ ...x, isYou: false }));
+                list.push(entry);
+                list.sort((a, b) => (b.score - a.score) || (a.timeSec - b.timeSec));
+                all[examId] = list.slice(0, 20);
+                localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(all));
+                return all[examId];
+            } catch (e) {
+                return [entry];
+            }
+        }
+
         function openCBTModal(mode) {
+            currentTestMode = mode;
+            questionTimes = {};
+            questionEnterTs = Date.now();
             const titleEl = document.getElementById('cbt-test-title');
             if (mode === 'tech') {
                 titleEl.textContent = "Mahatransco Technical Subject-Wise Test";
@@ -1895,7 +2077,8 @@
             userAnswers = {};
             visited = new Set([0]);
             markedForReview = new Set();
-            timeLeftSeconds = activeQuestions.length * 90;
+            totalAllocatedSeconds = activeQuestions.length * 90;
+            timeLeftSeconds = totalAllocatedSeconds;
             cbtActive = true;
 
             document.getElementById('cbt-exam-body').classList.remove('hidden');
@@ -1979,15 +2162,18 @@
             renderQuestion();
         }
         function markForReviewAndNext() {
+            recordCurrentQuestionTime();
             markedForReview.add(currentIndex);
             if (currentIndex < activeQuestions.length - 1) currentIndex++;
             renderQuestion();
         }
         function saveAndNext() {
+            recordCurrentQuestionTime();
             if (currentIndex < activeQuestions.length - 1) currentIndex++;
             renderQuestion();
         }
         function prevQuestion() {
+            recordCurrentQuestionTime();
             if (currentIndex > 0) {
                 currentIndex--;
                 renderQuestion();
@@ -2025,6 +2211,7 @@
                 btn.className = `h-11 rounded-xl font-bold text-xs border transition-transform ${cls} ${idx === currentIndex ? 'ring-2 ring-offset-1 ring-brand-600 scale-105' : ''}`;
                 btn.textContent = idx + 1;
                 btn.onclick = () => {
+                    recordCurrentQuestionTime();
                     currentIndex = idx;
                     renderQuestion();
                     togglePaletteDrawer(false);
@@ -2107,16 +2294,87 @@
                 rev.appendChild(card);
             });
 
+            recordCurrentQuestionTime();
+            const totalSpentSec = Math.max(1, totalAllocatedSeconds - timeLeftSeconds);
+            const avgTimeSec = Math.round(totalSpentSec / Math.max(1, activeQuestions.length));
+            const accuracyPct = (correct + incorrect) ? Math.round((correct / (correct + incorrect)) * 100) : 0;
+
             const roundedScore = Number(netScore.toFixed(3));
             const roundedMax = Number(maxScore.toFixed(2));
             document.getElementById('res-score').textContent = `${roundedScore} / ${roundedMax}`;
             document.getElementById('res-correct').textContent = correct;
             document.getElementById('res-incorrect').textContent = incorrect;
             document.getElementById('res-unattempted').textContent = unattempted;
-            document.getElementById('res-accuracy').textContent = `${(correct + incorrect) ? Math.round((correct / (correct + incorrect)) * 100) : 0}%`;
+            document.getElementById('res-accuracy').textContent = `${accuracyPct}%`;
+            document.getElementById('res-total-time').textContent = formatSecs(totalSpentSec);
+            document.getElementById('res-avg-time').textContent = `${avgTimeSec}s`;
 
             document.getElementById('res-tech-score').textContent = `${Number(techScore.toFixed(2))} / ${Number(techMax.toFixed(2))}`;
             document.getElementById('res-nontech-score').textContent = `${Number(nonTechScore.toFixed(3))} / ${Number(nonTechMax.toFixed(2))}`;
+
+            // Topic-wise analysis
+            const topicMap = {};
+            activeQuestions.forEach(q => {
+                if (!topicMap[q.section]) {
+                    topicMap[q.section] = { qs: 0, correct: 0, wrong: 0, marks: 0, maxMarks: 0, timeSec: 0 };
+                }
+                const t = topicMap[q.section];
+                t.qs++;
+                t.maxMarks += q.marksPos;
+                t.timeSec += (questionTimes[q.id] || 0);
+                const ua = userAnswers[q.id];
+                if (ua === q.correct) { t.correct++; t.marks += q.marksPos; }
+                else if (ua !== undefined) { t.wrong++; t.marks -= q.marksNeg; }
+            });
+            let weakestTopic = null, lowestAcc = 101;
+            document.getElementById('topic-analysis-body').innerHTML = Object.entries(topicMap).map(([name, t]) => {
+                const att = t.correct + t.wrong;
+                const acc = att ? Math.round((t.correct / att) * 100) : 0;
+                if (acc < lowestAcc) { lowestAcc = acc; weakestTopic = name; }
+                return `<tr class="hover:bg-slate-50">
+                    <td class="py-2.5 px-3 font-semibold text-slate-900">${name}</td>
+                    <td class="py-2.5 px-3 text-center">${t.qs}</td>
+                    <td class="py-2.5 px-3 text-center text-emerald-700 font-bold">${t.correct}</td>
+                    <td class="py-2.5 px-3 text-center text-rose-600 font-bold">${t.wrong}</td>
+                    <td class="py-2.5 px-3 text-right font-mono font-bold">${t.marks.toFixed(2)} / ${t.maxMarks.toFixed(1)}</td>
+                    <td class="py-2.5 px-3 text-right font-bold ${acc >= 70 ? 'text-emerald-700' : 'text-amber-700'}">${acc}%</td>
+                    <td class="py-2.5 px-3 text-right font-mono text-slate-600">${formatSecs(t.timeSec)}</td>
+                </tr>`;
+            }).join('');
+            const tipEl = document.getElementById('weak-topic-tip');
+            if (weakestTopic && tipEl) {
+                tipEl.innerHTML = `<i class="fa-solid fa-lightbulb text-amber-500 mr-1.5"></i> Focus Tip: Practice <strong>${weakestTopic}</strong> more (current accuracy: ${lowestAcc}%) to boost your rank.`;
+                tipEl.classList.remove('hidden');
+            }
+
+            // Exam-wise Toppers Leaderboard
+            const examObj = examsDB.find(e => e.id === activeExamId);
+            const examLabel = examObj ? examObj.shortName : 'Mahatransco';
+            document.getElementById('leaderboard-exam-label').textContent = `Showing ranks for ${examLabel}`;
+            const myEntry = {
+                name: currentStudent ? `${currentStudent.name} (You)` : 'You (Guest)',
+                score: roundedScore,
+                maxScore: roundedMax,
+                accuracy: accuracyPct,
+                timeSec: totalSpentSec,
+                isYou: true
+            };
+            const board = saveExamLeaderboard(activeExamId, myEntry);
+            const myRankIdx = board.findIndex(item => item.isYou);
+            const rank = myRankIdx >= 0 ? myRankIdx + 1 : board.length;
+            const percentile = board.length > 1 ? Math.round(((board.length - rank) / (board.length - 1)) * 100) : 100;
+            document.getElementById('res-rank').textContent = `#${rank} / ${board.length}`;
+            document.getElementById('res-percentile').textContent = `${percentile}%`;
+
+            document.getElementById('leaderboard-body').innerHTML = board.map((item, i) => `
+                <tr class="${item.isYou ? 'bg-indigo-50 font-bold' : 'hover:bg-slate-50'}">
+                    <td class="py-2.5 px-3 font-mono">${i === 0 ? '🥇 #1' : i === 1 ? '🥈 #2' : i === 2 ? '🥉 #3' : `#${i + 1}`}</td>
+                    <td class="py-2.5 px-3 text-slate-900">${item.name}</td>
+                    <td class="py-2.5 px-3 text-right font-mono text-brand-700">${Number(item.score).toFixed(2)} / ${item.maxScore}</td>
+                    <td class="py-2.5 px-3 text-right">${item.accuracy}%</td>
+                    <td class="py-2.5 px-3 text-right font-mono text-slate-600">${formatSecs(item.timeSec)}</td>
+                </tr>
+            `).join('');
 
             if (currentStudent) {
                 currentStudent.latestScore = roundedScore;
