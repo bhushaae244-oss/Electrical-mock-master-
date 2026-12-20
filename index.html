@@ -273,7 +273,7 @@
                                 <li class="flex items-center gap-2.5 text-slate-500"><i class="fa-solid fa-lock shrink-0"></i> Subject-Wise & Speed Drills</li>
                             </ul>
                         </div>
-                        <button onclick="openCBTModal('full')" class="mt-8 w-full py-3 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-semibold text-sm transition-colors">
+                        <button onclick="openCBTModal('starter')" class="mt-8 w-full py-3 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-semibold text-sm transition-colors">
                             Attempt Free Starter Test
                         </button>
                     </div>
@@ -519,9 +519,17 @@
                     <div class="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200 shadow-sm space-y-4">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <input type="text" id="admin-search" oninput="renderAdminTable()" placeholder="Search by name or +91 number..." class="w-full sm:w-72 px-3.5 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:border-brand-500">
-                            <button onclick="exportStudentsCSV()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-1.5 shrink-0">
-                                <i class="fa-solid fa-file-csv"></i> Export CSV
-                            </button>
+                            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                                <button onclick="clearDummyStudents()" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-user-xmark"></i> Remove Dummy Students
+                                </button>
+                                <button onclick="clearAllLeaderboards()" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-trophy"></i> Clear Dummy Ranks
+                                </button>
+                                <button onclick="exportStudentsCSV()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-file-csv"></i> Export CSV
+                                </button>
+                            </div>
                         </div>
                         <div class="overflow-x-auto custom-scroll border border-slate-200 rounded-xl">
                             <table class="w-full min-w-[700px] text-left text-xs sm:text-sm border-collapse">
@@ -605,7 +613,12 @@
                     </div>
 
                     <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-3">
-                        <h4 class="text-base font-bold text-slate-900">Existing Exam Series (<span id="admin-exams-count">4</span>)</h4>
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h4 class="text-base font-bold text-slate-900">Existing Exam Series (<span id="admin-exams-count">4</span>)</h4>
+                            <button onclick="toggleStarterDummyTest()" id="btn-toggle-starter" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-200 text-xs font-bold transition-colors">
+                                <i class="fa-solid fa-eye-slash mr-1"></i> Hide Free Starter Dummy Test
+                            </button>
+                        </div>
                         <div id="admin-exams-list" class="space-y-3"></div>
                     </div>
                 </div>
@@ -854,38 +867,7 @@
                         <div id="qbank-list" class="space-y-2.5 max-h-72 overflow-y-auto custom-scroll pr-1"></div>
                     </div>
 
-                    <!-- Special Provision: Build a Test Series by Selecting Questions from Question Bank -->
-                    <div class="bg-white rounded-2xl p-6 border-2 border-indigo-200 shadow-sm space-y-4">
-                        <div>
-                            <h4 class="text-base font-bold text-slate-900 flex items-center gap-2">
-                                <i class="fa-solid fa-layer-group text-indigo-600"></i> Create Test Series from Question Bank (Select Questions)
-                            </h4>
-                            <p class="text-xs text-slate-500 mt-0.5">Tick the questions you want below, choose the target exam, and publish it directly to the front page exam tab.</p>
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-indigo-50/60 p-4 rounded-xl border border-indigo-100">
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-700 mb-1">Target Exam Tab *</label>
-                                <select id="builder-target-exam" class="js-exam-select w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:border-brand-500"></select>
-                            </div>
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-700 mb-1">Test Series Title *</label>
-                                <input type="text" id="builder-series-title" placeholder="e.g., Mahatransco Selected Mock #1" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:border-brand-500">
-                            </div>
-                            <div class="flex items-end">
-                                <button onclick="createSeriesFromSelected()" class="w-full px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition-colors">
-                                    <i class="fa-solid fa-rocket mr-1"></i> Publish Selected (<span id="builder-selected-count">0</span>)
-                                </button>
-                            </div>
-                        </div>
-                        <div class="flex items-center justify-between text-xs text-slate-600">
-                            <span>Select questions to include:</span>
-                            <div class="flex gap-2">
-                                <button onclick="toggleSelectAllBuilder(true)" class="text-brand-600 font-bold hover:underline">Select All</button>
-                                <button onclick="toggleSelectAllBuilder(false)" class="text-slate-500 font-bold hover:underline">Clear</button>
-                            </div>
-                        </div>
-                        <div id="builder-q-list" class="space-y-2 max-h-72 overflow-y-auto custom-scroll pr-1"></div>
-                    </div>
+
                 </div>
             </div>
         </div>
@@ -1410,56 +1392,58 @@
                         Shortcuts: <kbd class="px-1.5 py-0.5 bg-white rounded border font-mono text-[11px]">1-4</kbd> Select • <kbd class="px-1.5 py-0.5 bg-white rounded border font-mono text-[11px]">P</kbd>/<kbd class="px-1.5 py-0.5 bg-white rounded border font-mono text-[11px]">N</kbd> Nav • <kbd class="px-1.5 py-0.5 bg-white rounded border font-mono text-[11px]">S</kbd> Save
                     </div>
                 </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
-                    <div class="bg-white rounded-2xl p-6 border-2 border-emerald-500/30 shadow-sm hover:shadow-lg transition-all flex flex-col justify-between">
-                        <div>
-                            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                                <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200"><i class="fa-solid fa-lock-open mr-1"></i> Free Starter</span>
-                                <span class="text-xs font-semibold text-slate-500">10 Qs • 13.5 Marks</span>
-                            </div>
-                            <h4 class="text-lg sm:text-xl font-bold text-slate-900">Starter Mock Test (As per Pattern)</h4>
-                            <p class="text-sm text-slate-600 mt-2">Experience ${exam.shortName} CBT exam mode with instant scorecard and answer review.</p>
-                        </div>
-                        <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
-                            <span class="text-xs font-semibold text-emerald-600">Instant review</span>
-                            <button onclick="openCBTModal('full')" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition-colors shrink-0">Start Free Test</button>
-                        </div>
+                <!-- Tests inside this exam only (nested under the exam tab) -->
+                <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                        <h4 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-folder-open text-brand-600"></i> ${exam.shortName} — Available Tests
+                        </h4>
+                        <span class="text-[11px] font-semibold text-slate-500">Negative Marking: -${exam.negMark !== undefined ? exam.negMark : 0.25} per wrong answer</span>
                     </div>
-                    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-lg transition-all flex flex-col justify-between">
-                        <div>
-                            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                                <span class="paid-lock-badge px-2.5 py-1 rounded-full text-xs font-bold ${isPaid ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}"><i class="fa-solid ${isPaid ? 'fa-lock-open' : 'fa-lock'} mr-1"></i> ${isPaid ? 'Unlocked' : 'PRO Series'}</span>
-                                <span class="text-xs font-semibold text-slate-500">${exam.totalQs} Qs • ${exam.totalMarks} Marks</span>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Free Starter (Strictly 10 starter questions, NOT whole questionBank) -->
+                        ${isStarterTestVisible() ? `<div class="rounded-xl p-5 border-2 border-emerald-500/30 bg-emerald-50/20 flex flex-col justify-between">
+                            <div>
+                                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800"><i class="fa-solid fa-lock-open mr-1"></i> Free Starter</span>
+                                    <span class="text-xs font-semibold text-slate-500">10 Qs • 13.5 Marks</span>
+                                </div>
+                                <h5 class="text-base font-bold text-slate-900">Starter Mock Test (As per Pattern)</h5>
+                                <p class="text-xs text-slate-600 mt-1.5">Experience ${exam.shortName} CBT exam mode with instant scorecard and answer review.</p>
                             </div>
-                            <h4 class="text-lg sm:text-xl font-bold text-slate-900">Full Mock Test #1</h4>
-                            <p class="text-sm text-slate-600 mt-2">Complete ${exam.durationMins}-minute full-length paper designed strictly as per latest official exam pattern.</p>
-                        </div>
-                        <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
-                            <span class="text-xs font-medium text-slate-500">${exam.durationMins} Mins • CBT</span>
-                            <button onclick="handleStartPaidTest('full')" class="paid-test-btn px-5 py-2.5 rounded-xl ${isPaid ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-brand-600 hover:bg-brand-700'} text-white text-sm font-semibold shadow-sm transition-colors shrink-0">${isPaid ? 'Start Test' : 'Unlock & Start'}</button>
-                        </div>
-                    </div>
-                    ${customSeriesDB.filter(s => s.examId === exam.id).length ? `
-                    <div class="md:col-span-2 bg-indigo-50/70 border border-indigo-200 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-                        <span class="text-xs font-bold text-indigo-800"><i class="fa-solid fa-layer-group mr-1.5"></i> ${exam.shortName} — Added Tests (${customSeriesDB.filter(s => s.examId === exam.id).length})</span>
-                        <span class="text-[11px] font-semibold text-indigo-600">Negative Marking: -${exam.negMark !== undefined ? exam.negMark : 0.25} per wrong answer</span>
-                    </div>` : ''}
-                    ${customSeriesDB.filter(s => s.examId === exam.id).map(s => `
-                    <div class="bg-white rounded-2xl p-6 border border-indigo-200 shadow-sm hover:shadow-lg transition-all flex flex-col justify-between">
-                        <div>
-                            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                                <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200"><i class="fa-solid fa-bolt mr-1"></i> Live Test Series</span>
-                                <span class="text-xs font-semibold text-slate-500">${s.questionCount} Qs • ${exam.durationMins} Mins</span>
+                            <div class="mt-4 pt-3 border-t border-emerald-100 flex items-center justify-between gap-2">
+                                <span class="text-xs font-semibold text-emerald-700">10 Sample Qs</span>
+                                <button onclick="openCBTModal('starter')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors shrink-0">Start Free Test</button>
                             </div>
-                            <h4 class="text-lg sm:text-xl font-bold text-slate-900">${s.title}</h4>
-                            <p class="text-sm text-slate-600 mt-2">Added for ${exam.shortName} • Created ${s.createdAt}</p>
+                        </div>` : ''}
+
+                        <!-- Dynamic Added Tests strictly under this exam -->
+                        ${customSeriesDB.filter(s => s.examId === exam.id).map(s => `
+                        <div class="rounded-xl p-5 border border-indigo-200 bg-indigo-50/20 flex flex-col justify-between">
+                            <div>
+                                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                                    <span class="paid-lock-badge px-2.5 py-0.5 rounded-full text-[11px] font-bold ${isPaid || s.isFree ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}"><i class="fa-solid ${isPaid || s.isFree ? 'fa-lock-open' : 'fa-lock'} mr-1"></i> ${s.isFree ? 'Free' : (isPaid ? 'Unlocked' : 'PRO Series')}</span>
+                                    <span class="text-xs font-semibold text-slate-500">${s.questionCount} Qs • ${exam.durationMins} Mins</span>
+                                </div>
+                                <h5 class="text-base font-bold text-slate-900">${s.title}</h5>
+                                <p class="text-xs text-slate-600 mt-1.5">${exam.shortName} • Added ${s.createdAt}</p>
+                            </div>
+                            <div class="mt-4 pt-3 border-t border-indigo-100 flex items-center justify-between gap-2">
+                                <span class="text-xs font-medium text-slate-500">${exam.durationMins} Mins • CBT</span>
+                                <button onclick="${s.isFree ? `openCBTModal('${s.id}')` : `handleStartPaidTest('${s.id}')`}" class="paid-test-btn px-4 py-2 rounded-xl ${isPaid || s.isFree ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-brand-600 hover:bg-brand-700'} text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors shrink-0">${isPaid || s.isFree ? 'Start Test' : 'Unlock & Start'}</button>
+                            </div>
                         </div>
-                        <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
-                            <span class="text-xs font-medium text-emerald-600 font-semibold">${s.isFree ? 'Free Access' : 'PRO / Live'}</span>
-                            <button onclick="${s.isFree ? `openCBTModal('${s.id}')` : `handleStartPaidTest('${s.id}')`}" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition-colors shrink-0">Start Test</button>
+                        `).join('')}
+
+                        ${!customSeriesDB.filter(s => s.examId === exam.id).length ? `
+                        <div class="rounded-xl p-5 border border-dashed border-slate-300 bg-slate-50 flex flex-col items-center justify-center text-center text-slate-500 text-xs">
+                            <i class="fa-solid fa-file-circle-plus text-xl text-slate-400 mb-1.5"></i>
+                            <span>No Mock Tests added yet under <strong>${exam.shortName}</strong>.</span>
+                            <span class="text-[11px] text-slate-400 mt-0.5">Upload an Excel sheet in Admin Panel to add mock tests.</span>
                         </div>
+                        ` : ''}
                     </div>
-                    `).join('')}
                 </div>`;
         }
 
@@ -1927,7 +1911,7 @@
                     : 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 transition-all flex items-center gap-1.5';
             });
             if (tab === 'exams') renderAdminExamsList();
-            if (tab === 'manual') { syncExamSelects(); renderQuestionBankList(); renderBuilderQuestionList(); }
+            if (tab === 'manual') { syncExamSelects(); renderQuestionBankList(); }
             if (tab === 'excel') { syncExamSelects(); renderExcelUploadedList(); }
         }
 
@@ -2015,6 +1999,9 @@
                             </button>
                             <button onclick="allowStudentReattempt('${s.phone}')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition-colors" title="Allow this student to re-attempt tests">
                                 Allow Re-Attempt
+                            </button>
+                            <button onclick="deleteStudent('${s.phone}')" class="px-2 py-1.5 rounded-lg text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 transition-colors" title="Remove this student">
+                                <i class="fa-solid fa-trash-can"></i>
                             </button>
                         </div>
                     </td>
@@ -2391,7 +2378,11 @@
             questionTimes = {};
             questionEnterTs = Date.now();
             const titleEl = document.getElementById('cbt-test-title');
-            if (mode === 'daily_quiz') {
+            if (mode === 'starter') {
+                const _ex = examsDB.find(e => e.id === activeExamId);
+                titleEl.textContent = _ex ? `${_ex.shortName} Starter Mock Test` : "Starter Mock Test";
+                activeQuestions = [...defaultQuestionBank];
+            } else if (mode === 'daily_quiz') {
                 titleEl.textContent = "Daily Electrical Quiz";
                 activeQuestions = questionBank.slice(0, 5);
             } else if (mode === 'tech') {
@@ -2402,14 +2393,22 @@
                 activeQuestions = questionBank.filter(q => q.tier === 'nontech');
             } else if (String(mode).startsWith('series_')) {
                 const sObj = customSeriesDB.find(s => s.id === mode);
-                titleEl.textContent = sObj ? sObj.title : "Excel Mock Test Series";
+                titleEl.textContent = sObj ? sObj.title : "Mock Test";
                 activeQuestions = questionBank.filter(q => q.seriesId === mode);
-                if (!activeQuestions.length) activeQuestions = [...questionBank];
+                if (!activeQuestions.length) {
+                    showToast("No questions found for this test series. Please add questions in Admin Panel.", true);
+                    return;
+                }
             } else {
                 const _ex = examsDB.find(e => e.id === activeExamId);
-                titleEl.textContent = _ex ? `${_ex.name} (As per Pattern)` : "Mahatransco Mock Test Series (As per Pattern)";
-                const _exQs = questionBank.filter(q => !q.examId || q.examId === activeExamId);
-                activeQuestions = _exQs.length ? _exQs : [...questionBank];
+                titleEl.textContent = _ex ? `${_ex.name} (As per Pattern)` : "Mock Test Series";
+                const _exFirstSeries = customSeriesDB.find(s => s.examId === activeExamId);
+                if (_exFirstSeries) {
+                    activeQuestions = questionBank.filter(q => q.seriesId === _exFirstSeries.id);
+                    titleEl.textContent = _exFirstSeries.title;
+                } else {
+                    activeQuestions = [...defaultQuestionBank];
+                }
             }
 
             currentIndex = 0;
@@ -3010,8 +3009,7 @@
 
         function toggleSelectAllBuilder(selectAll) {
             builderSelectedIds = selectAll ? new Set(questionBank.map(q => q.id)) : new Set();
-            renderBuilderQuestionList();
-        }
+            }
 
         function createSeriesFromSelected() {
             const ids = Array.from(builderSelectedIds);
@@ -3052,13 +3050,11 @@
 
             builderSelectedIds = new Set();
             if (document.getElementById('builder-series-title')) document.getElementById('builder-series-title').value = '';
-            renderBuilderQuestionList();
-            renderExcelUploadedList();
+                renderExcelUploadedList();
             renderPublicExams();
             showToast(`Published "${title}" LIVE under ${examName}!`);
         }
 
-        renderBuilderQuestionList();
 
         // ---- Admin-Controlled Test Re-Attempt System ----
         const ATTEMPTS_KEY = 'emm_attempts_v1';
@@ -3133,6 +3129,61 @@
             showToast("Admin Preview Mode: Rank & Leaderboard are hidden.");
         }
 
+
+        // ---- Admin Provision: Remove Dummy Students, Ranks & Starter Test ----
+        const HIDE_STARTER_KEY = 'emm_hide_starter_v1';
+        const DUMMY_PHONES = new Set(['9822011223', '9765432109', '9011223344', '9423098765']);
+
+        function isStarterTestVisible() {
+            try { return localStorage.getItem(HIDE_STARTER_KEY) !== '1'; } catch (e) { return true; }
+        }
+
+        function updateStarterToggleBtn() {
+            const btn = document.getElementById('btn-toggle-starter');
+            if (!btn) return;
+            if (isStarterTestVisible()) {
+                btn.innerHTML = '<i class="fa-solid fa-eye-slash mr-1"></i> Hide Free Starter Dummy Test';
+            } else {
+                btn.innerHTML = '<i class="fa-solid fa-eye mr-1"></i> Show Free Starter Dummy Test';
+            }
+        }
+
+        function toggleStarterDummyTest() {
+            const currentlyVisible = isStarterTestVisible();
+            try { localStorage.setItem(HIDE_STARTER_KEY, currentlyVisible ? '1' : '0'); } catch (e) {}
+            updateStarterToggleBtn();
+            renderPublicExams();
+            showToast(currentlyVisible ? 'Free Starter dummy test hidden from front page.' : 'Free Starter test is now visible.');
+        }
+
+        function deleteStudent(phone) {
+            const s = studentsDB.find(item => item.phone === phone);
+            studentsDB = studentsDB.filter(item => item.phone !== phone);
+            persistStudents();
+            if (currentStudent && currentStudent.phone === phone) {
+                currentStudent = null;
+                updateAuthUI();
+            }
+            renderAdminTable();
+            showToast(`Removed student: ${s ? s.name : phone}`);
+        }
+
+        function clearDummyStudents() {
+            const before = studentsDB.length;
+            studentsDB = studentsDB.filter(s => !DUMMY_PHONES.has(s.phone));
+            persistStudents();
+            renderAdminTable();
+            const removed = before - studentsDB.length;
+            showToast(removed > 0 ? `Removed ${removed} dummy students.` : 'No dummy students left.');
+        }
+
+        function clearAllLeaderboards() {
+            try { localStorage.removeItem(LEADERBOARD_KEY); } catch (e) {}
+            showToast('Cleared dummy ranks & leaderboard data.');
+            renderPublicExams();
+        }
+
+        updateStarterToggleBtn();
         // Initial Render
         applyPricingToUI();
         renderPublicExams();
