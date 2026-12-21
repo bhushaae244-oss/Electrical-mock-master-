@@ -688,7 +688,7 @@
                             <input type="file" id="excel-file-input" accept=".xlsx,.xls,.csv" onchange="handleExcelUpload(event)" class="hidden">
                             <i class="fa-solid fa-cloud-arrow-up text-3xl text-brand-500 mb-2"></i>
                             <div class="text-sm font-bold text-slate-800">Click to select Excel (.xlsx / .xls) or CSV file</div>
-                            <div class="text-xs text-slate-500 mt-1 break-words">Columns: <code>section, question, optionA, optionB, optionC, optionD, correct, explanation</code></div>
+                            <div class="text-xs text-slate-500 mt-1 break-words">Columns: <code>section, question, optionA, optionB, optionC, optionD, correct, explanation, image</code> (<code>image</code> is optional: URL or path like <code>diagrams/q1.png</code>)</div>
                         </label>
 
                         <div id="excel-preview-section" class="hidden space-y-3 pt-2">
@@ -792,6 +792,16 @@
                             <input type="text" id="manual-opt-d" placeholder="Option D" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:border-brand-500">
                         </div>
                         <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Diagram / Network Image (Optional)</label>
+                            <div class="flex flex-col sm:flex-row gap-2">
+                                <input type="text" id="manual-image" placeholder="e.g., diagrams/circuit1.png or https://..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:border-brand-500">
+                                <label class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-bold text-slate-700 cursor-pointer flex items-center justify-center gap-1.5 shrink-0">
+                                    <i class="fa-solid fa-image text-brand-600"></i> Pick Image
+                                    <input type="file" accept="image/*" onchange="handleManualImagePick(event)" class="hidden">
+                                </label>
+                            </div>
+                        </div>
+                        <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Explanation / Solution</label>
                             <input type="text" id="manual-explanation" placeholder="Brief official explanation for answer review..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:border-brand-500">
                         </div>
@@ -878,7 +888,10 @@
                 <!-- Scrollable Question & Options -->
                 <div class="flex-1 overflow-y-auto custom-scroll p-5 sm:p-10 pb-24 lg:pb-10">
                     <div class="max-w-3xl">
-                        <p id="q-text" class="text-base sm:text-xl font-medium text-slate-900 leading-relaxed mb-6 break-words">Loading question...</p>
+                        <p id="q-text" class="text-base sm:text-xl font-medium text-slate-900 leading-relaxed mb-4 break-words">Loading question...</p>
+                        <div id="q-image-wrap" class="hidden mb-6">
+                            <img id="q-image" src="" alt="Question Diagram" onerror="document.getElementById('q-image-wrap').classList.add('hidden')" class="max-h-72 w-auto rounded-xl border border-slate-200 shadow-sm bg-white p-1.5">
+                        </div>
                         <div id="q-options" class="space-y-3"></div>
                         <div class="mt-5 lg:hidden">
                             <button onclick="clearResponse()" class="text-xs font-semibold text-slate-500 hover:text-rose-600 underline py-1.5">
@@ -2103,7 +2116,7 @@
             if (c2) c2.textContent = questionBank.length;
         }
 
-        function normalizeQuestionRecord(secRaw, qText, opts, correctRaw, explanation) {
+        function normalizeQuestionRecord(secRaw, qText, opts, correctRaw, explanation, imageRaw) {
             const secLower = String(secRaw || 'Technical').toLowerCase();
             const isTech = secLower.includes('tech') || secLower.includes('elec') || secLower.includes('power') || secLower.includes('machine');
             let sectionLabel = 'Technical';
@@ -2128,7 +2141,8 @@
                 question: String(qText || '').trim(),
                 options: opts.map(o => String(o || '').trim()),
                 correct: correctIdx,
-                explanation: String(explanation || 'Official solution verified.').trim()
+                explanation: String(explanation || 'Official solution verified.').trim(),
+                image: String(imageRaw || '').trim()
             };
         }
 
@@ -2149,7 +2163,8 @@
                     optionC: "Uniformly across the conductor",
                     optionD: "Only during fault conditions",
                     correct: "B",
-                    explanation: "At AC frequencies, higher internal inductance pushes current toward the outer surface."
+                    explanation: "At AC frequencies, higher internal inductance pushes current toward the outer surface.",
+                    image: ""
                 },
                 {
                     section: "Reasoning",
@@ -2159,7 +2174,8 @@
                     optionC: "Watt",
                     optionD: "Kilogram",
                     correct: "D",
-                    explanation: "Volt, Ampere, and Watt are electrical units; Kilogram is a unit of mass."
+                    explanation: "Volt, Ampere, and Watt are electrical units; Kilogram is a unit of mass.",
+                    image: ""
                 }
             ];
             const ws = XLSX.utils.json_to_sheet(sampleRows);
@@ -2186,7 +2202,8 @@
                             r.question || r.Question,
                             [r.optionA || r.OptionA || "", r.optionB || r.OptionB || "", r.optionC || r.OptionC || "", r.optionD || r.OptionD || ""],
                             r.correct ?? r.Correct ?? "A",
-                            r.explanation || r.Explanation || ""
+                            r.explanation || r.Explanation || "",
+                            r.image || r.Image || r.diagram || r.Diagram || r.imageUrl || ""
                         ));
 
                     document.getElementById('excel-preview-count').textContent = parsedExcelQuestions.length;
@@ -2287,6 +2304,21 @@
         }
 
         // Manual Add Question
+        function handleManualImagePick(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            if (file.size > 400 * 1024) {
+                showToast("Image is over 400 KB. For best speed, upload to GitHub (e.g., diagrams/q1.png) and paste the path.", true);
+            }
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const inp = document.getElementById('manual-image');
+                if (inp) inp.value = e.target.result;
+                showToast("Diagram image attached!");
+            };
+            reader.readAsDataURL(file);
+        }
+
         function addManualQuestion() {
             const section = document.getElementById('manual-section').value;
             const correct = document.getElementById('manual-correct').value;
@@ -2296,13 +2328,14 @@
             const optC = document.getElementById('manual-opt-c').value.trim();
             const optD = document.getElementById('manual-opt-d').value.trim();
             const explanation = document.getElementById('manual-explanation').value.trim();
+            const imageVal = (document.getElementById('manual-image')?.value || '').trim();
 
             if (!qText || !optA || !optB || !optC || !optD) {
                 showToast("Please fill in the question and all 4 options.", true);
                 return;
             }
 
-            const record = normalizeQuestionRecord(section, qText, [optA, optB, optC, optD], correct, explanation);
+            const record = normalizeQuestionRecord(section, qText, [optA, optB, optC, optD], correct, explanation, imageVal);
             questionBank.push(record);
             persistQuestionBank();
             renderQuestionBankList();
@@ -2313,6 +2346,7 @@
             document.getElementById('manual-opt-c').value = '';
             document.getElementById('manual-opt-d').value = '';
             document.getElementById('manual-explanation').value = '';
+            if (document.getElementById('manual-image')) document.getElementById('manual-image').value = '';
             showToast("Question added to the Question Bank!");
         }
 
@@ -2512,6 +2546,17 @@
             document.getElementById('q-pos-marks').textContent = `+${q.marksPos} Marks`;
             document.getElementById('q-neg-marks').textContent = `-${q.marksNeg} Neg`;
             document.getElementById('q-text').textContent = q.question;
+            const imgWrap = document.getElementById('q-image-wrap');
+            const imgEl = document.getElementById('q-image');
+            if (imgWrap && imgEl) {
+                if (q.image && q.image.trim()) {
+                    imgEl.src = q.image.trim();
+                    imgWrap.classList.remove('hidden');
+                } else {
+                    imgEl.src = '';
+                    imgWrap.classList.add('hidden');
+                }
+            }
 
             const box = document.getElementById('q-options');
             box.innerHTML = '';
@@ -2664,6 +2709,7 @@
                         ${badge}
                     </div>
                     <p class="font-semibold text-slate-900 text-sm mb-2 break-words">${q.question}</p>
+                    ${q.image ? `<img src="${q.image}" alt="Question Diagram" onerror="this.style.display='none'" class="max-h-56 w-auto rounded-lg border border-slate-200 mb-2 bg-white p-1">` : ''}
                     <p class="text-xs text-slate-600"><strong>Your Answer:</strong> <span class="${ua === q.correct ? 'text-emerald-700 font-bold' : (ua !== undefined ? 'text-rose-700 font-bold' : '')}">${ua !== undefined ? q.options[ua] : 'Not Attempted'}</span></p>
                     <p class="text-xs text-slate-600 mb-2"><strong>Correct Answer:</strong> <span class="text-emerald-700 font-bold">${q.options[q.correct]}</span></p>
                     <div class="text-xs text-slate-700 bg-white p-3 rounded-lg border border-slate-200"><strong class="text-brand-700">Explanation:</strong> ${q.explanation}</div>
