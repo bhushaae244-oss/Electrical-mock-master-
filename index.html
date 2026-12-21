@@ -38,13 +38,22 @@
         }
     </script>
     <style>
+        :root {
+            --brand-primary: #4f46e5;
+            --brand-glow: rgba(99, 102, 241, 0.28);
+            --card-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
+            --card-shadow-hover: 0 14px 30px -6px rgba(30, 27, 75, 0.14), 0 4px 12px -4px rgba(79, 70, 229, 0.12);
+        }
+
         html, body {
             overflow-x: hidden;
             max-width: 100vw;
             -webkit-tap-highlight-color: transparent;
             touch-action: manipulation;
+            scroll-behavior: smooth;
         }
-        /* Smooth scrolling inside panels */
+
+        /* Smooth custom scrollbars */
         .custom-scroll::-webkit-scrollbar {
             width: 6px;
             height: 6px;
@@ -57,8 +66,9 @@
             border-radius: 9999px;
         }
         .custom-scroll::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
+            background: #6366f1;
         }
+
         /* Hide scrollbar for horizontal tab strip on mobile */
         .no-scrollbar::-webkit-scrollbar {
             display: none;
@@ -67,14 +77,126 @@
             -ms-overflow-style: none;
             scrollbar-width: none;
         }
+
         /* Dynamic viewport height for mobile & laptop */
         .h-dvh-screen {
             height: 100vh;
             height: 100dvh;
         }
+
         /* Slide-over drawer for mobile question palette */
         .drawer-transition {
-            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Animations */
+        @keyframes modalPop {
+            0% { opacity: 0; transform: scale(0.96) translateY(8px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        @keyframes toastSlideUp {
+            0% { opacity: 0; transform: translateY(14px) scale(0.97); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes heroShimmer {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        /* Hero subtle animated depth */
+        #home {
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 45%, #312e81 75%, #0f172a 100%);
+            background-size: 200% 200%;
+            animation: heroShimmer 14s ease infinite;
+        }
+
+        /* Modal entrance polish */
+        #auth-modal > div,
+        #checkout-modal > div,
+        #admin-modal > div,
+        #rank-analysis-modal > div,
+        #confirm-dialog > div,
+        #section-status-modal > div {
+            animation: modalPop 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        /* Toast entrance */
+        #toast:not(.hidden) {
+            animation: toastSlideUp 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+            box-shadow: 0 12px 30px -6px rgba(15, 23, 42, 0.45);
+        }
+
+        /* Tactile button press feedback */
+        button:not(:disabled) {
+            transition: transform 0.14s ease, box-shadow 0.2s ease, background-color 0.18s ease, border-color 0.18s ease;
+        }
+        button:active:not(:disabled) {
+            transform: scale(0.97);
+        }
+
+        /* Exam cards & Pricing posters elevation */
+        #dynamic-pricing-grid > div {
+            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
+        }
+        #dynamic-pricing-grid > div:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 36px -10px rgba(0, 0, 0, 0.45);
+        }
+        #dynamic-exam-panel > div {
+            box-shadow: var(--card-shadow);
+        }
+        #dynamic-exam-panel .grid > div {
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        #dynamic-exam-panel .grid > div:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--card-shadow-hover);
+        }
+
+        /* Exam tab strip active glow */
+        #dynamic-exam-tabs button {
+            transition: all 0.2s ease;
+        }
+        #dynamic-exam-tabs button:hover {
+            transform: translateY(-1px);
+        }
+
+        /* CBT Exam UI Polish */
+        #cbt-timer {
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 0.04em;
+        }
+        #q-options button {
+            transition: all 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        }
+        #q-options button:hover {
+            transform: translateX(3px);
+            box-shadow: 0 4px 12px -2px rgba(79, 70, 229, 0.12);
+        }
+        #palette-grid button {
+            transition: transform 0.14s ease, box-shadow 0.14s ease;
+        }
+        #palette-grid button:hover {
+            transform: scale(1.07);
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.15);
+        }
+
+        /* Form inputs clean focus glow */
+        input:focus, select:focus, textarea:focus {
+            box-shadow: 0 0 0 3px var(--brand-glow);
+        }
+
+        /* Result cards subtle elevation */
+        #cbt-result-body .bg-white {
+            box-shadow: var(--card-shadow);
+        }
+
+        /* Mobile safe-area bottom spacing for CBT bar */
+        @supports (padding-bottom: env(safe-area-inset-bottom)) {
+            #cbt-exam-body > div > div:last-child {
+                padding-bottom: max(0.625rem, env(safe-area-inset-bottom));
+            }
         }
     </style>
 </head>
@@ -1066,11 +1188,15 @@
                 <div class="p-4 border-b border-slate-200 bg-white flex items-start justify-between">
                     <div>
                         <h3 class="font-bold text-slate-900 text-sm mb-3">Question Palette</h3>
-                        <div class="grid grid-cols-2 gap-x-4 gap-y-2 text-[11px] text-slate-600 font-medium">
-                            <div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-emerald-500 inline-block"></span> Answered</div>
-                            <div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-rose-500 inline-block"></span> Not Answered</div>
-                            <div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-purple-600 inline-block"></span> Marked</div>
-                            <div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-slate-200 border border-slate-300 inline-block"></span> Not Visited</div>
+                        <div class="grid grid-cols-2 gap-x-3 gap-y-2 text-[11px] text-slate-600 font-medium">
+                            <div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-emerald-500 inline-block shrink-0"></span> Answered</div>
+                            <div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-rose-500 inline-block shrink-0"></span> Not Answered</div>
+                            <div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-purple-600 inline-block shrink-0"></span> Marked</div>
+                            <div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-slate-200 border border-slate-300 inline-block shrink-0"></span> Not Visited</div>
+                            <div class="col-span-2 flex items-center gap-1.5 text-purple-800 bg-purple-50 border border-purple-200 rounded-lg px-2 py-1">
+                                <span class="relative w-3.5 h-3.5 rounded bg-purple-600 inline-block shrink-0"><span class="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 border border-white"></span></span>
+                                <span>Answered &amp; Marked <strong class="text-emerald-700">(Considered in Analysis)</strong></span>
+                            </div>
                         </div>
                     </div>
                     <button onclick="togglePaletteDrawer(false)" class="lg:hidden w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center">
@@ -1957,8 +2083,15 @@
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(studentsDB)); } catch (e) {}
         }
 
+        const CURRENT_STUDENT_KEY = 'emm_current_student_phone_v1';
         let studentsDB = loadStudents();
-        let currentStudent = null;
+        let currentStudent = (() => {
+            try {
+                const savedPhone = localStorage.getItem(CURRENT_STUDENT_KEY);
+                if (savedPhone) return studentsDB.find(s => s.phone === savedPhone) || null;
+            } catch (e) {}
+            return null;
+        })();
         let pendingAction = null;
         let generatedOTP = "123456";
         let resendTimer = null;
@@ -2078,6 +2211,7 @@
                 showToast(`Registered +91 ${phone} successfully!`);
             }
 
+            try { if (currentStudent && currentStudent.phone) localStorage.setItem(CURRENT_STUDENT_KEY, currentStudent.phone); } catch (e) {}
             closeAuthModal();
             updateAuthUI();
 
@@ -2093,6 +2227,7 @@
 
         function logoutStudent() {
             currentStudent = null;
+            try { localStorage.removeItem(CURRENT_STUDENT_KEY); } catch (e) {}
             updateAuthUI();
             showToast("Logged out successfully.");
         }
@@ -2826,23 +2961,154 @@
             document.body.classList.remove('overflow-hidden');
         }
 
-        function startTimer() {
+        let examEndTimestamp = 0;
+
+        function autoSubmitOnTimeout() {
+            if (!cbtActive) return;
             clearInterval(timerInterval);
-            const tick = () => {
-                const m = String(Math.floor(timeLeftSeconds / 60)).padStart(2, '0');
-                const s = String(timeLeftSeconds % 60).padStart(2, '0');
-                document.getElementById('cbt-timer').textContent = `${m}:${s}`;
-            };
-            tick();
-            timerInterval = setInterval(() => {
-                timeLeftSeconds--;
-                tick();
-                if (timeLeftSeconds <= 0) {
-                    clearInterval(timerInterval);
-                    submitTest();
-                }
-            }, 1000);
+            timeLeftSeconds = 0;
+            const timerEl = document.getElementById('cbt-timer');
+            if (timerEl) timerEl.textContent = '00:00';
+            closeConfirmDialog();
+            closeSectionStatusModal();
+            togglePaletteDrawer(false);
+            showToast("Time is up! Your test has been automatically submitted.");
+            submitTest();
         }
+
+        function updateTimerDisplay() {
+            if (!cbtActive) return;
+            const remaining = Math.max(0, Math.ceil((examEndTimestamp - Date.now()) / 1000));
+            timeLeftSeconds = remaining;
+            const h = Math.floor(remaining / 3600);
+            const m = String(Math.floor((remaining % 3600) / 60)).padStart(2, '0');
+            const s = String(remaining % 60).padStart(2, '0');
+            const timerEl = document.getElementById('cbt-timer');
+            if (timerEl) timerEl.textContent = h > 0 ? `${String(h).padStart(2, '0')}:${m}:${s}` : `${m}:${s}`;
+
+            const timerBox = document.getElementById('cbt-timer-box');
+            if (timerBox) {
+                if (remaining <= 60 && remaining > 0) {
+                    timerBox.className = "flex items-center gap-1.5 bg-rose-600 border border-rose-400 px-2.5 sm:px-3 py-1.5 rounded-lg animate-pulse";
+                } else {
+                    timerBox.className = "flex items-center gap-1.5 bg-slate-800 border border-slate-700 px-2.5 sm:px-3 py-1.5 rounded-lg";
+                }
+            }
+
+            if (remaining <= 0) {
+                autoSubmitOnTimeout();
+            }
+        }
+
+        const ACTIVE_CBT_SESSION_KEY = 'emm_active_cbt_session_v1';
+
+        function saveActiveCBTSession() {
+            if (!cbtActive || isAdminPreview || !activeQuestions.length || !examEndTimestamp) return;
+            try {
+                const payload = {
+                    studentPhone: currentStudent && currentStudent.phone ? currentStudent.phone : 'guest',
+                    examId: activeExamId,
+                    mode: currentTestMode,
+                    testTitle: document.getElementById('cbt-test-title')?.textContent || 'Mock Test',
+                    activeQuestions,
+                    currentIndex,
+                    userAnswers,
+                    visited: Array.from(visited),
+                    markedForReview: Array.from(markedForReview),
+                    questionTimes,
+                    totalAllocatedSeconds,
+                    examEndTimestamp
+                };
+                localStorage.setItem(ACTIVE_CBT_SESSION_KEY, JSON.stringify(payload));
+            } catch (e) {}
+        }
+
+        function clearActiveCBTSession() {
+            try { localStorage.removeItem(ACTIVE_CBT_SESSION_KEY); } catch (e) {}
+        }
+
+        function resumeActiveCBTSessionIfAny() {
+            try {
+                const raw = localStorage.getItem(ACTIVE_CBT_SESSION_KEY);
+                if (!raw) return;
+                const saved = JSON.parse(raw);
+                if (!saved || !Array.isArray(saved.activeQuestions) || !saved.activeQuestions.length || !saved.examEndTimestamp) {
+                    clearActiveCBTSession();
+                    return;
+                }
+                const currentWho = currentStudent && currentStudent.phone ? currentStudent.phone : 'guest';
+                if (saved.studentPhone && saved.studentPhone !== currentWho) return;
+                if (saved.mode !== 'daily_quiz' && hasAttemptedTest(saved.examId, saved.mode, currentWho)) {
+                    clearActiveCBTSession();
+                    return;
+                }
+
+                activeExamId = saved.examId || activeExamId;
+                currentTestMode = saved.mode || 'starter';
+                activeQuestions = saved.activeQuestions;
+                currentIndex = Math.min(Math.max(0, Number(saved.currentIndex) || 0), activeQuestions.length - 1);
+                userAnswers = saved.userAnswers || {};
+                visited = new Set(Array.isArray(saved.visited) ? saved.visited : [0]);
+                markedForReview = new Set(Array.isArray(saved.markedForReview) ? saved.markedForReview : []);
+                questionTimes = saved.questionTimes || {};
+                totalAllocatedSeconds = Number(saved.totalAllocatedSeconds) || (activeQuestions.length * 90);
+                examEndTimestamp = Number(saved.examEndTimestamp);
+                timeLeftSeconds = Math.max(0, Math.ceil((examEndTimestamp - Date.now()) / 1000));
+                questionEnterTs = Date.now();
+                cbtActive = true;
+
+                const titleEl = document.getElementById('cbt-test-title');
+                if (titleEl) titleEl.textContent = saved.testTitle || 'Mock Test';
+                document.getElementById('cbt-exam-body').classList.remove('hidden');
+                document.getElementById('cbt-result-body').classList.add('hidden');
+                document.getElementById('cbt-timer-box').classList.remove('hidden');
+                const activeCtrl = document.getElementById('cbt-active-controls');
+                if (activeCtrl) activeCtrl.classList.remove('hidden');
+                const resBackBtn = document.getElementById('cbt-result-back-btn');
+                if (resBackBtn) resBackBtn.classList.add('hidden');
+                document.getElementById('cbt-modal').classList.remove('hidden');
+                document.body.classList.add('overflow-hidden');
+
+                renderQuestion();
+                renderPalette();
+
+                if (timeLeftSeconds <= 0) {
+                    autoSubmitOnTimeout();
+                } else {
+                    startTimer(true);
+                    showToast("Resumed your active test with remaining time!");
+                }
+            } catch (e) {
+                clearActiveCBTSession();
+            }
+        }
+
+        function startTimer(preserveEndTs = false) {
+            clearInterval(timerInterval);
+            if (!preserveEndTs) {
+                examEndTimestamp = Date.now() + (Math.max(1, timeLeftSeconds) * 1000);
+            }
+            const timerBox = document.getElementById('cbt-timer-box');
+            if (timerBox) {
+                timerBox.className = "flex items-center gap-1.5 bg-slate-800 border border-slate-700 px-2.5 sm:px-3 py-1.5 rounded-lg";
+            }
+            saveActiveCBTSession();
+            updateTimerDisplay();
+            timerInterval = setInterval(updateTimerDisplay, 500);
+        }
+
+        window.addEventListener('beforeunload', () => {
+            if (cbtActive && !isAdminPreview) {
+                recordCurrentQuestionTime();
+                saveActiveCBTSession();
+            }
+        });
+
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden && cbtActive) {
+                updateTimerDisplay();
+            }
+        });
 
         function renderQuestion() {
             const q = activeQuestions[currentIndex];
@@ -2892,6 +3158,7 @@
             const prevMobile = document.getElementById('btn-prev-mobile');
             if (prevMobile) prevMobile.disabled = currentIndex === 0;
             renderPalette();
+            saveActiveCBTSession();
         }
 
         function clearResponse() {
@@ -2907,6 +3174,7 @@
         }
         function saveAndNext() {
             recordCurrentQuestionTime();
+            markedForReview.delete(currentIndex);
             currentIndex = (currentIndex + 1) % activeQuestions.length;
             renderQuestion();
         }
@@ -2942,12 +3210,17 @@
             grid.innerHTML = '';
             activeQuestions.forEach((q, idx) => {
                 const btn = document.createElement('button');
+                const isMarked = markedForReview.has(idx);
+                const isAnswered = userAnswers[q.id] !== undefined;
                 let cls = 'bg-slate-200 text-slate-700 border-slate-300';
-                if (markedForReview.has(idx)) cls = 'bg-purple-600 text-white border-purple-700';
-                else if (userAnswers[q.id] !== undefined) cls = 'bg-emerald-500 text-white border-emerald-600';
+                if (isMarked && isAnswered) cls = 'bg-purple-600 text-white border-purple-700';
+                else if (isMarked) cls = 'bg-purple-600 text-white border-purple-700';
+                else if (isAnswered) cls = 'bg-emerald-500 text-white border-emerald-600';
                 else if (visited.has(idx)) cls = 'bg-rose-500 text-white border-rose-600';
-                btn.className = `h-11 rounded-xl font-bold text-xs border transition-transform ${cls} ${idx === currentIndex ? 'ring-2 ring-offset-1 ring-brand-600 scale-105' : ''}`;
-                btn.textContent = idx + 1;
+                btn.className = `relative h-11 rounded-xl font-bold text-xs border transition-transform ${cls} ${idx === currentIndex ? 'ring-2 ring-offset-1 ring-brand-600 scale-105' : ''}`;
+                btn.innerHTML = isMarked && isAnswered
+                    ? `${idx + 1}<span title="Answered &amp; Marked for Review (Considered for Evaluation)" class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-emerald-400 text-slate-950 border-2 border-white flex items-center justify-center text-[8px]"><i class="fa-solid fa-check"></i></span>`
+                    : `${idx + 1}`;
                 btn.onclick = () => {
                     recordCurrentQuestionTime();
                     currentIndex = idx;
@@ -2960,8 +3233,12 @@
 
         function openSubmitConfirm() {
             const d = document.getElementById('confirm-dialog');
+            const totalAnswered = activeQuestions.filter(q => userAnswers[q.id] !== undefined).length;
+            const markedAnswered = activeQuestions.filter((q, idx) => markedForReview.has(idx) && userAnswers[q.id] !== undefined).length;
             document.getElementById('confirm-title').textContent = "Submit Test?";
-            document.getElementById('confirm-msg').textContent = `You answered ${Object.keys(userAnswers).length} of ${activeQuestions.length} questions. Submit now?`;
+            document.getElementById('confirm-msg').textContent = markedAnswered > 0
+                ? `You answered ${totalAnswered} of ${activeQuestions.length} questions (including ${markedAnswered} Marked for Review & Answered — all considered in evaluation). Submit now?`
+                : `You answered ${totalAnswered} of ${activeQuestions.length} questions. Submit now?`;
             const btn = document.getElementById('confirm-action-btn');
             btn.textContent = "Yes, Submit";
             btn.className = "px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700";
@@ -2975,7 +3252,7 @@
             const btn = document.getElementById('confirm-action-btn');
             btn.textContent = "Exit Test";
             btn.className = "px-4 py-2 rounded-xl bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700";
-            btn.onclick = () => { closeConfirmDialog(); closeCBTModal(); };
+            btn.onclick = () => { clearActiveCBTSession(); closeConfirmDialog(); closeCBTModal(); };
             d.classList.remove('hidden');
         }
         function closeConfirmDialog() {
@@ -2983,8 +3260,10 @@
         }
 
         function submitTest() {
+            if (!cbtActive) return;
             cbtActive = false;
             clearInterval(timerInterval);
+            clearActiveCBTSession();
             let correct = 0, incorrect = 0, unattempted = 0;
             let netScore = 0, maxScore = 0;
             let techScore = 0, techMax = 0;
@@ -3017,12 +3296,17 @@
                     badge = `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700">Incorrect (-${q.marksNeg})</span>`;
                 }
 
+                const isMarkedAndAnswered = markedForReview.has(idx) && ua !== undefined;
+                const markedBadge = isMarkedAndAnswered
+                    ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-800 border border-purple-200"><i class="fa-solid fa-flag mr-1"></i>Marked &amp; Evaluated</span>`
+                    : (markedForReview.has(idx) ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-50 text-purple-700 border border-purple-200"><i class="fa-regular fa-flag mr-1"></i>Marked (Unanswered)</span>` : '');
+
                 const card = document.createElement('div');
                 card.className = "p-4 rounded-xl border border-slate-200 bg-slate-50/70";
                 card.innerHTML = `
                     <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
                         <span class="text-xs font-bold text-slate-500 uppercase">Q${idx + 1} • ${q.section} (${q.tier === 'tech' ? 'Tech' : 'Non-Tech'})</span>
-                        ${badge}
+                        <div class="flex flex-wrap items-center gap-1.5">${markedBadge}${badge}</div>
                     </div>
                     <p class="font-semibold text-slate-900 text-sm mb-2 break-words">${q.question}</p>
                     ${q.image ? `<img src="${q.image}" alt="Question Diagram" onerror="this.style.display='none'" class="max-h-56 w-auto rounded-lg border border-slate-200 mb-2 bg-white p-1">` : ''}
@@ -3902,11 +4186,14 @@
             const body = document.getElementById('section-status-body');
             if (!body) return;
             const secMap = {};
-            activeQuestions.forEach(q => {
+            activeQuestions.forEach((q, idx) => {
                 const sec = q.section || 'General';
-                if (!secMap[sec]) secMap[sec] = { total: 0, answered: 0 };
+                if (!secMap[sec]) secMap[sec] = { total: 0, answered: 0, markedAnswered: 0 };
                 secMap[sec].total++;
-                if (userAnswers[q.id] !== undefined) secMap[sec].answered++;
+                if (userAnswers[q.id] !== undefined) {
+                    secMap[sec].answered++;
+                    if (markedForReview.has(idx)) secMap[sec].markedAnswered++;
+                }
             });
             body.innerHTML = Object.entries(secMap).map(([sec, s]) => {
                 const pct = s.total ? Math.round((s.answered / s.total) * 100) : 0;
@@ -3919,7 +4206,7 @@
                     <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
                         <div class="h-full bg-emerald-500 transition-all" style="width:${pct}%"></div>
                     </div>
-                    <div class="text-[11px] text-slate-500 mt-1">${s.total - s.answered} remaining • ${pct}% attempted</div>
+                    <div class="text-[11px] text-slate-500 mt-1">${s.total - s.answered} remaining • ${pct}% attempted${s.markedAnswered > 0 ? ` • <span class="text-purple-700 font-semibold">${s.markedAnswered} Marked &amp; Evaluated</span>` : ''}</div>
                 </div>`;
             }).join('');
             document.getElementById('section-status-modal').classList.remove('hidden');
@@ -4229,6 +4516,7 @@
 
         // Initial Render
         applyPricingToUI();
+        updateAuthUI();
         renderPublicExams();
         syncExamSelects();
         loadExamPricingToForm();
@@ -4237,6 +4525,7 @@
         updateQBankCounts();
         renderAdminTable();
         renderQuestionBankList();
+        resumeActiveCBTSessionIfAny();
     </script>
 </body>
 </html>
