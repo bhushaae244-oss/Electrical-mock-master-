@@ -1324,7 +1324,7 @@
                     <div class="w-9 h-9 rounded-xl bg-amber-500 flex items-center justify-center shrink-0"><i class="fa-solid fa-ranking-star"></i></div>
                     <div class="truncate">
                         <h3 class="font-bold text-base sm:text-lg truncate">Rank Analysis</h3>
-                        <p class="text-xs text-slate-400 truncate">Test-Wise Rank & Overall Leaderboard</p>
+                        <p class="text-xs text-slate-400 truncate">Overall Rank (Mock Exams Only) & Test-Wise Rank</p>
                     </div>
                 </div>
                 <button onclick="closeRankAnalysisModal()" class="px-3.5 py-1.5 rounded-lg bg-white/10 hover:bg-rose-600 text-xs font-semibold transition-colors shrink-0">
@@ -1337,7 +1337,14 @@
                         <button onclick="renderRankAnalysisModal('overall')" id="ra-btn-overall" class="px-3.5 py-2 rounded-lg bg-brand-600 text-white shadow-sm">Overall Rank</button>
                         <button onclick="renderRankAnalysisModal('test')" id="ra-btn-test" class="px-3.5 py-2 rounded-lg text-slate-600 hover:bg-slate-100">Test-Wise Rank</button>
                     </div>
-                    <select id="ra-exam-select" onchange="renderRankAnalysisModal('test')" class="hidden px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold outline-none focus:border-brand-500"></select>
+                    <div id="ra-test-filters" class="hidden flex flex-wrap items-center gap-2">
+                        <select id="ra-exam-select" onchange="populateRankMockSelect(); renderRankAnalysisModal('test');" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold outline-none focus:border-brand-500"></select>
+                        <select id="ra-mock-select" onchange="renderRankAnalysisModal('test')" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold outline-none focus:border-brand-500"></select>
+                    </div>
+                </div>
+                <div class="text-[11px] font-medium text-slate-500 bg-white border border-slate-200 rounded-xl px-3.5 py-2 flex items-center gap-2">
+                    <i class="fa-solid fa-circle-info text-brand-600"></i>
+                    <span>Rank Rule: <strong>Highest Marks</strong> ranks 1st. If marks are tied, <strong>Less Time Taken</strong> ranks higher.</span>
                 </div>
                 <div class="overflow-x-auto custom-scroll border border-slate-200 rounded-xl bg-white">
                     <table class="w-full min-w-[520px] text-left text-xs sm:text-sm border-collapse">
@@ -1663,6 +1670,7 @@
                                 </div>
                                 <h5 class="text-base font-bold text-slate-900">${exam.shortName} Free Mock Test</h5>
                                 <p class="text-xs text-slate-600 mt-1.5">Free access to all students. Experience ${exam.shortName} CBT exam mode with instant review.</p>
+                                ${renderTestResultBadge(exam.id, 'starter')}
                             </div>
                             <div class="mt-4 pt-3 border-t border-emerald-100 flex items-center justify-between gap-2">
                                 <span class="text-xs font-semibold text-emerald-700">Free Access</span>
@@ -1680,6 +1688,7 @@
                                 </div>
                                 <h5 class="text-base font-bold text-slate-900">${s.title}</h5>
                                 <p class="text-xs text-slate-600 mt-1.5">${exam.shortName} • Added ${s.createdAt}</p>
+                                ${renderTestResultBadge(exam.id, s.id)}
                             </div>
                             <div class="mt-4 pt-3 border-t border-indigo-100 flex items-center justify-between gap-2">
                                 <span class="text-xs font-medium text-slate-500">${exam.durationMins} Mins • CBT</span>
@@ -2112,13 +2121,17 @@
                     : 'paid-test-btn px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition-colors shrink-0';
             });
             const pricingBtn = document.getElementById('pricing-buy-btn');
-            if (isPaid) {
-                pricingBtn.innerHTML = '<i class="fa-solid fa-circle-check"></i> PRO Series Active';
-                pricingBtn.disabled = true;
-            } else {
-                pricingBtn.innerHTML = `<i class="fa-solid fa-bolt"></i> Unlock Full Series — ₹${pricingConfig.price}`;
-                pricingBtn.disabled = false;
+            if (pricingBtn) {
+                if (isPaid) {
+                    pricingBtn.innerHTML = '<i class="fa-solid fa-circle-check"></i> PRO Series Active';
+                    pricingBtn.disabled = true;
+                } else {
+                    pricingBtn.innerHTML = `<i class="fa-solid fa-bolt"></i> Unlock Full Series — ₹${pricingConfig.price}`;
+                    pricingBtn.disabled = false;
+                }
             }
+            if (typeof renderIndividualPricingCards === 'function') renderIndividualPricingCards();
+            if (typeof renderPublicExams === 'function') renderPublicExams();
         }
 
         function handleStartPaidTest(mode) {
@@ -2211,6 +2224,7 @@
                     : 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 transition-all flex items-center gap-1.5';
             });
             if (tab === 'exams') renderAdminExamsList();
+            if (tab === 'pricing') { syncExamSelects(); loadExamPricingToForm(); }
             if (tab === 'manual') { syncExamSelects(); renderQuestionBankList(); }
             if (tab === 'excel') { syncExamSelects(); renderExcelUploadedList(); }
         }
@@ -3022,24 +3036,29 @@
                     <td class="py-2.5 px-3 text-right font-mono text-slate-600">${formatSecs(t.timeSec)}</td>
                 </tr>`;
             }).join('');
-            renderPerformanceDashboard({
-                examLabel,
-                testTitle: document.getElementById('cbt-test-title')?.textContent || 'Mock Test',
-                netScore,
-                maxScore,
-                totalSpentSec,
-                accuracyPct,
-                topicMap
-            });
+            // Exam-wise Toppers Leaderboard label (must be declared BEFORE renderPerformanceDashboard)
+            const examObj = examsDB.find(e => e.id === activeExamId);
+            const examLabel = examObj ? examObj.shortName : 'Mahatransco';
+
+            try {
+                renderPerformanceDashboard({
+                    examLabel,
+                    testTitle: document.getElementById('cbt-test-title')?.textContent || 'Mock Test',
+                    netScore,
+                    maxScore,
+                    totalSpentSec,
+                    accuracyPct,
+                    topicMap
+                });
+            } catch (dashErr) {
+                console.error('Dashboard render warning:', dashErr);
+            }
+
             const tipEl = document.getElementById('weak-topic-tip');
             if (weakestTopic && tipEl) {
                 tipEl.innerHTML = `<i class="fa-solid fa-lightbulb text-amber-500 mr-1.5"></i> Focus Tip: Practice <strong>${weakestTopic}</strong> more (current accuracy: ${lowestAcc}%) to boost your rank.`;
                 tipEl.classList.remove('hidden');
             }
-
-            // Exam-wise Toppers Leaderboard
-            const examObj = examsDB.find(e => e.id === activeExamId);
-            const examLabel = examObj ? examObj.shortName : 'Mahatransco';
             document.getElementById('leaderboard-exam-label').textContent = `Showing ranks for ${examLabel}`;
             const myEntry = {
                 name: currentStudent ? `${currentStudent.name} (You)` : 'You (Guest)',
@@ -3062,15 +3081,26 @@
                 if (_pctCard) _pctCard.classList.remove('hidden');
                 if (_lbCard) _lbCard.classList.remove('hidden');
 
-                const board = saveExamLeaderboard(activeExamId, myEntry);
+                const lbKey = currentTestMode === 'daily_quiz' ? 'daily_quiz' : `mock__${activeExamId}__${currentTestMode}`;
+                const board = saveExamLeaderboard(lbKey, myEntry);
                 const myRankIdx = board.findIndex(item => item.isYou);
                 const rank = myRankIdx >= 0 ? myRankIdx + 1 : board.length;
                 const percentile = board.length > 1 ? Math.round(((board.length - rank) / (board.length - 1)) * 100) : 100;
                 document.getElementById('res-rank').textContent = `#${rank} / ${board.length}`;
                 document.getElementById('res-percentile').textContent = `${percentile}%`;
 
+                // Save this student's Marks & Rank for this specific test so it displays on the test card
+                saveStudentTestResult(activeExamId, currentTestMode, {
+                    score: roundedScore,
+                    maxScore: roundedMax,
+                    rank: rank,
+                    total: board.length,
+                    accuracy: accuracyPct
+                });
+                renderPublicExams();
+
                 window._lastTestBoard = board;
-                window._lastTestLabel = currentTestMode === 'daily_quiz' ? 'Daily Quiz' : examLabel;
+                window._lastTestLabel = currentTestMode === 'daily_quiz' ? 'Daily Quiz' : `${examLabel} — ${document.getElementById('cbt-test-title')?.textContent || 'Mock Test'}`;
                 switchLeaderboardView('test');
 
                 if (currentStudent) {
@@ -3105,7 +3135,9 @@
 
             document.getElementById('cbt-exam-body').classList.add('hidden');
             document.getElementById('cbt-timer-box').classList.add('hidden');
-            document.getElementById('cbt-result-body').classList.remove('hidden');
+            const resBody = document.getElementById('cbt-result-body');
+            resBody.classList.remove('hidden');
+            resBody.scrollTop = 0;
         }
 
 
@@ -3119,12 +3151,12 @@
             const labelEl = document.getElementById('leaderboard-exam-label');
             let rows = [];
             if (view === 'total') {
-                if (labelEl) labelEl.textContent = 'Overall Total Rank across all tests';
+                if (labelEl) labelEl.textContent = 'Overall Rank (Mock Exams Only — Quizzes Excluded)';
                 try {
                     const all = JSON.parse(localStorage.getItem(LEADERBOARD_KEY) || '{}');
                     const agg = {};
-                    Object.values(all).forEach(list => {
-                        if (!Array.isArray(list)) return;
+                    Object.entries(all).forEach(([examKey, list]) => {
+                        if (examKey === 'daily_quiz' || !Array.isArray(list)) return;
                         list.forEach(item => {
                             const key = item.name;
                             if (!agg[key]) agg[key] = { name: key, score: 0, maxScore: 0, accSum: 0, count: 0, timeSec: 0, isYou: !!item.isYou };
@@ -3546,11 +3578,33 @@
         }
 
         // ---- Rank Analysis Modal (Navbar) ----
+        function populateRankMockSelect() {
+            const examSel = document.getElementById('ra-exam-select');
+            const mockSel = document.getElementById('ra-mock-select');
+            if (!examSel || !mockSel) return;
+            const exId = examSel.value;
+            if (exId === 'daily_quiz') {
+                mockSel.innerHTML = '<option value="daily_quiz">Daily Quiz</option>';
+                mockSel.classList.add('hidden');
+                return;
+            }
+            mockSel.classList.remove('hidden');
+            const mocks = [
+                { key: `mock__${exId}__starter`, label: 'Free Starter Mock' },
+                ...customSeriesDB.filter(s => s.examId === exId).map(s => ({
+                    key: `mock__${exId}__${s.id}`,
+                    label: s.title
+                }))
+            ];
+            mockSel.innerHTML = mocks.map(m => `<option value="${m.key}">${m.label}</option>`).join('');
+        }
+
         function openRankAnalysisModal() {
             const sel = document.getElementById('ra-exam-select');
             if (sel) {
                 sel.innerHTML = examsDB.map(ex => `<option value="${ex.id}">${ex.shortName}</option>`).join('') + '<option value="daily_quiz">Daily Quiz</option>';
             }
+            populateRankMockSelect();
             document.getElementById('rank-analysis-modal').classList.remove('hidden');
             renderRankAnalysisModal('overall');
         }
@@ -3560,20 +3614,21 @@
         function renderRankAnalysisModal(view) {
             const btnO = document.getElementById('ra-btn-overall');
             const btnT = document.getElementById('ra-btn-test');
-            const sel = document.getElementById('ra-exam-select');
+            const filtersWrap = document.getElementById('ra-test-filters');
+            const mockSel = document.getElementById('ra-mock-select');
             if (btnO && btnT) {
                 btnO.className = view === 'overall' ? 'px-3.5 py-2 rounded-lg bg-brand-600 text-white shadow-sm' : 'px-3.5 py-2 rounded-lg text-slate-600 hover:bg-slate-100';
                 btnT.className = view === 'test' ? 'px-3.5 py-2 rounded-lg bg-brand-600 text-white shadow-sm' : 'px-3.5 py-2 rounded-lg text-slate-600 hover:bg-slate-100';
             }
-            if (sel) sel.classList.toggle('hidden', view !== 'test');
+            if (filtersWrap) filtersWrap.classList.toggle('hidden', view !== 'test');
 
             let rows = [];
             try {
                 const all = JSON.parse(localStorage.getItem(LEADERBOARD_KEY) || '{}');
                 if (view === 'overall') {
                     const agg = {};
-                    Object.values(all).forEach(list => {
-                        if (!Array.isArray(list)) return;
+                    Object.entries(all).forEach(([examKey, list]) => {
+                        if (examKey === 'daily_quiz' || !Array.isArray(list)) return;
                         list.forEach(item => {
                             const key = item.name;
                             if (!agg[key]) agg[key] = { name: key, score: 0, maxScore: 0, accSum: 0, count: 0, timeSec: 0, isYou: !!item.isYou };
@@ -3587,8 +3642,8 @@
                     rows = Object.values(agg).map(a => ({ ...a, accuracy: Math.round(a.accSum / Math.max(1, a.count)) }))
                         .sort((a, b) => (b.score - a.score) || (a.timeSec - b.timeSec));
                 } else {
-                    const chosenId = sel ? sel.value : (activeExamId || 'mahatransco');
-                    rows = getExamLeaderboard(chosenId);
+                    const chosenMockKey = mockSel ? mockSel.value : `mock__${activeExamId || 'mahatransco'}__starter`;
+                    rows = getExamLeaderboard(chosenMockKey).slice().sort((a, b) => (b.score - a.score) || (a.timeSec - b.timeSec));
                 }
             } catch (e) {}
 
@@ -3982,10 +4037,46 @@
         }
 
         syncAllPassPriceDisplay();
+
+        // ---- Per-Student Test Marks & Rank Badge on Test Cards ----
+        const STUDENT_TEST_RESULTS_KEY = 'emm_student_test_results_v1';
+
+        function _studentTestKey(examId, mode) {
+            const who = currentStudent && currentStudent.phone ? currentStudent.phone : 'guest';
+            return `${who}__${examId || 'mahatransco'}__${mode || 'starter'}`;
+        }
+
+        function saveStudentTestResult(examId, mode, data) {
+            try {
+                const map = JSON.parse(localStorage.getItem(STUDENT_TEST_RESULTS_KEY) || '{}');
+                map[_studentTestKey(examId, mode)] = data;
+                localStorage.setItem(STUDENT_TEST_RESULTS_KEY, JSON.stringify(map));
+            } catch (e) {}
+        }
+
+        function getStudentTestResult(examId, mode) {
+            try {
+                const map = JSON.parse(localStorage.getItem(STUDENT_TEST_RESULTS_KEY) || '{}');
+                return map[_studentTestKey(examId, mode)] || null;
+            } catch (e) { return null; }
+        }
+
+        function renderTestResultBadge(examId, mode) {
+            const r = getStudentTestResult(examId, mode);
+            if (!r) return '';
+            return `
+            <div class="mt-2.5 flex flex-wrap items-center gap-2 text-[11px] font-bold">
+                <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200"><i class="fa-solid fa-star text-amber-500 mr-1"></i> Marks: ${r.score} / ${r.maxScore}</span>
+                <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200"><i class="fa-solid fa-trophy text-amber-500 mr-1"></i> Rank: #${r.rank} / ${r.total}</span>
+            </div>`;
+        }
+
         // Initial Render
         applyPricingToUI();
         renderPublicExams();
         syncExamSelects();
+        loadExamPricingToForm();
+        renderIndividualPricingCards();
         updateQBankCounts();
         renderAdminTable();
         renderQuestionBankList();
