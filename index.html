@@ -629,12 +629,25 @@
                         </div>
                         <div class="mt-6 flex flex-wrap items-center gap-3">
                             <button onclick="savePricingConfig()" class="px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold shadow-sm transition-colors">
-                                <i class="fa-solid fa-floppy-disk mr-1.5"></i> Save Pricing
+                                <i class="fa-solid fa-floppy-disk mr-1.5"></i> Save &amp; Publish Poster on Home Page
                             </button>
                             <button onclick="resetPricingConfig()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50 text-sm font-semibold">
                                 Reset Default
                             </button>
                         </div>
+                    </div>
+
+                    <!-- Published Pricing Posters Manager (Delete / Remove from Home Page) -->
+                    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm max-w-2xl space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h4 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                                    <i class="fa-solid fa-rectangle-ad text-emerald-600"></i> Published Home Page Posters (<span id="admin-posters-count">0</span>)
+                                </h4>
+                                <p class="text-xs text-slate-500 mt-0.5">Only these saved posters are shown on the Home page. Delete any poster to remove it from the Home page.</p>
+                            </div>
+                        </div>
+                        <div id="admin-pricing-posters-list" class="space-y-2.5"></div>
                     </div>
 
                     <!-- Quiz Time & Marks Settings -->
@@ -1404,7 +1417,7 @@
                 name: 'Mahatransco Mock Test Series',
                 shortName: 'Mahatransco',
                 badge: 'AE / JE Electrical',
-                description: 'As per latest official exam pattern. Technical (50 Qs × 2.2 = 110 Marks, -0.55 neg) & Non-Technical (80 Qs × 0.5 = 40 Marks, -0.125 neg).',
+                description: '10 Full-Length Mock Tests designed by experts strictly as per latest official pattern (Tech: 50 Qs × 2.2 = 110 Marks, Non-Tech: 80 Qs × 0.5 = 40 Marks) with Detailed Analysis & Rank Analysis.',
                 status: 'Active',
                 totalQs: 130,
                 totalMarks: 150,
@@ -1637,6 +1650,12 @@
                         </div>
                         <h3 class="text-xl sm:text-2xl font-bold text-slate-900">${exam.name}</h3>
                         <p class="text-sm text-slate-600">${exam.description}</p>
+                        <div class="flex flex-wrap items-center gap-2 pt-1.5">
+                            <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200"><i class="fa-solid fa-file-lines mr-1"></i> ${exam.id === 'mahatransco' ? '10 Full-Length Mock Tests' : 'Full-Length Mock Tests'}</span>
+                            <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200"><i class="fa-solid fa-user-graduate mr-1"></i> Designed by Experts</span>
+                            <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200"><i class="fa-solid fa-chart-pie mr-1"></i> Detailed Analysis</span>
+                            <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200"><i class="fa-solid fa-ranking-star mr-1"></i> Rank Analysis</span>
+                        </div>
                     </div>
                     <div class="hidden lg:flex items-center gap-2 text-xs text-slate-500 bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200 shrink-0">
                         <i class="fa-solid fa-keyboard text-brand-600"></i>
@@ -2224,7 +2243,7 @@
                     : 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 transition-all flex items-center gap-1.5';
             });
             if (tab === 'exams') renderAdminExamsList();
-            if (tab === 'pricing') { syncExamSelects(); loadExamPricingToForm(); }
+            if (tab === 'pricing') { syncExamSelects(); loadExamPricingToForm(); renderAdminPricingPostersList(); }
             if (tab === 'manual') { syncExamSelects(); renderQuestionBankList(); }
             if (tab === 'excel') { syncExamSelects(); renderExcelUploadedList(); }
         }
@@ -3661,11 +3680,84 @@
         }
 
 
-        // ---- Individual Exam-Wise Pricing Cards on Main Page ----
+        // ---- Admin-Controlled Home Page Pricing Posters ----
+        const PRICING_POSTERS_INIT_KEY = 'emm_pricing_posters_init_v1';
+
+        function ensureInitialPricingPosters() {
+            try {
+                if (localStorage.getItem(PRICING_POSTERS_INIT_KEY) === '1') return;
+                const map = loadExamPricingMap();
+                if (!Object.keys(map).length) {
+                    map['all_exams'] = {
+                        price: pricingConfig.price || 499,
+                        mrp: pricingConfig.mrp || 999,
+                        title: "All-Exam Pass (All Electrical Exams)",
+                        badge: "BEST VALUE — All Exams Included"
+                    };
+                    map['mahatransco'] = {
+                        price: 199,
+                        mrp: 399,
+                        title: "Mahatransco Exam-Wise Pack",
+                        badge: "10 Full Mocks — Launch Offer"
+                    };
+                    localStorage.setItem(EXAM_PRICING_KEY, JSON.stringify(map));
+                }
+                localStorage.setItem(PRICING_POSTERS_INIT_KEY, '1');
+            } catch (e) {}
+        }
+
+        function deletePricingPoster(posterKey) {
+            const map = loadExamPricingMap();
+            if (map[posterKey]) {
+                delete map[posterKey];
+                try { localStorage.setItem(EXAM_PRICING_KEY, JSON.stringify(map)); } catch (e) {}
+            }
+            renderIndividualPricingCards();
+            renderAdminPricingPostersList();
+            syncAllPassPriceDisplay();
+            showToast("Pricing poster removed from Home page!");
+        }
+
+        function renderAdminPricingPostersList() {
+            const listEl = document.getElementById('admin-pricing-posters-list');
+            const countEl = document.getElementById('admin-posters-count');
+            const map = loadExamPricingMap();
+            const entries = Object.entries(map);
+            if (countEl) countEl.textContent = entries.length;
+            if (!listEl) return;
+            if (!entries.length) {
+                listEl.innerHTML = `<p class="text-xs text-slate-400 py-3 text-center border border-dashed border-slate-200 rounded-xl">No posters published on Home page. Select an exam above and click "Save &amp; Publish Poster".</p>`;
+                return;
+            }
+            listEl.innerHTML = entries.map(([key, p]) => {
+                const ex = examsDB.find(e => e.id === key);
+                const label = key === 'all_exams' ? '★ All-Exam Pass' : (ex ? ex.shortName : key);
+                return `
+                <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl border border-slate-200 bg-slate-50">
+                    <div class="min-w-0">
+                        <div class="font-bold text-slate-900 text-sm truncate">${p.title || label}</div>
+                        <div class="text-xs text-slate-500">
+                            <span class="font-semibold text-brand-700">${label}</span> • ₹${p.price} <span class="line-through text-slate-400">₹${p.mrp || 0}</span> • <span class="text-emerald-700 font-semibold">${p.badge || ''}</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button onclick="document.getElementById('admin-pricing-exam-select').value='${key}'; loadExamPricingToForm();" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-brand-50 text-brand-700 border border-brand-200 text-xs font-bold">
+                            Edit
+                        </button>
+                        <button onclick="deletePricingPoster('${key}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-bold" title="Delete Poster from Home Page">
+                            <i class="fa-solid fa-trash-can mr-1"></i> Delete
+                        </button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
         function renderIndividualPricingCards() {
+            ensureInitialPricingPosters();
             const grid = document.getElementById('dynamic-pricing-grid');
             if (!grid) return;
             const isPaid = currentStudent && currentStudent.plan === "Paid - Full Series";
+            const map = loadExamPricingMap();
 
             const freeCard = `
                 <div class="bg-slate-800/70 rounded-2xl p-6 sm:p-7 border border-slate-700 flex flex-col justify-between">
@@ -3680,7 +3772,7 @@
                         <ul class="mt-6 space-y-2.5 text-sm text-slate-300">
                             <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-emerald-400 shrink-0"></i> Free 10-Question Starter Mock Test</li>
                             <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-emerald-400 shrink-0"></i> Live Official Pattern Negative Marking</li>
-                            <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-emerald-400 shrink-0"></i> Detailed Answer Review & Explanations</li>
+                            <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-emerald-400 shrink-0"></i> Detailed Answer Review &amp; Explanations</li>
                         </ul>
                     </div>
                     <button onclick="openCBTModal('starter')" class="mt-7 w-full py-3 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-semibold text-sm transition-colors">
@@ -3688,8 +3780,36 @@
                     </button>
                 </div>`;
 
-            const examCards = examsDB.map(ex => {
-                const p = getPricingForExam(ex.id);
+            let allPassCard = '';
+            if (map['all_exams']) {
+                const ap = map['all_exams'];
+                const apPct = ap.mrp > ap.price && ap.mrp > 0 ? Math.round(((ap.mrp - ap.price) / ap.mrp) * 100) : 0;
+                allPassCard = `
+                <div class="bg-gradient-to-br from-amber-500 via-orange-600 to-rose-600 rounded-2xl p-6 sm:p-7 border-2 border-amber-300 shadow-2xl shadow-amber-500/20 flex flex-col justify-between relative overflow-hidden">
+                    <div class="inline-block self-start mb-2 px-3 py-1 rounded-full bg-slate-950 text-amber-300 text-[11px] font-extrabold uppercase tracking-wide">${ap.badge || 'ALL-IN-ONE PASS'}</div>
+                    <div>
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/20 text-white">All Exams Included</span>
+                        <h3 class="text-xl sm:text-2xl font-bold mt-3 leading-snug">${ap.title}</h3>
+                        <div class="mt-3 flex items-baseline gap-2 flex-wrap">
+                            <span class="text-4xl font-extrabold">₹${ap.price}</span>
+                            ${ap.mrp > ap.price ? `<span class="text-sm text-amber-100 line-through">₹${ap.mrp}</span>` : ''}
+                            ${apPct > 0 ? `<span class="text-xs font-bold text-slate-950 bg-amber-300 px-2 py-0.5 rounded">${apPct}% OFF</span>` : ''}
+                        </div>
+                        <p class="text-xs sm:text-sm text-amber-50 mt-3">Unlock every active &amp; upcoming electrical exam mock test series with a single pass.</p>
+                        <ul class="mt-5 space-y-2.5 text-sm text-white">
+                            <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-amber-200 shrink-0"></i> All ${examsDB.length} Exam Series Included</li>
+                            <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-amber-200 shrink-0"></i> Unlimited Access to All PRO Mock Tests</li>
+                            <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-amber-200 shrink-0"></i> Full Dashboard Analytics &amp; Rank Analysis</li>
+                        </ul>
+                    </div>
+                    <button onclick="handleBuyClick('all_exams')" ${isPaid ? 'disabled' : ''} class="mt-7 w-full py-3.5 rounded-xl bg-white hover:bg-amber-50 text-orange-700 font-extrabold text-sm shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-75">
+                        ${isPaid ? '<i class="fa-solid fa-circle-check"></i> All-Exam Pass Active' : `<i class="fa-solid fa-crown"></i> Buy All-Exam Pass — ₹${ap.price}`}
+                    </button>
+                </div>`;
+            }
+
+            const examCards = examsDB.filter(ex => !!map[ex.id]).map(ex => {
+                const p = map[ex.id];
                 const pct = p.mrp > p.price && p.mrp > 0
                     ? Math.round(((p.mrp - p.price) / p.mrp) * 100)
                     : 0;
@@ -3707,9 +3827,10 @@
                         </div>
                         <p class="text-xs sm:text-sm text-indigo-100 mt-3">${ex.description || 'Designed strictly as per latest official exam pattern.'}</p>
                         <ul class="mt-5 space-y-2.5 text-sm text-white">
-                            <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-emerald-300 shrink-0"></i> ${ex.totalQs} Questions • ${ex.totalMarks} Marks</li>
-                            <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-emerald-300 shrink-0"></i> ${ex.durationMins} Mins • Neg Marking: -${neg}</li>
-                            <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-emerald-300 shrink-0"></i> Laptop Keyboard Shortcuts + Mobile Sync</li>
+                            <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-emerald-300 shrink-0"></i> ${ex.id === 'mahatransco' ? '10 Full-Length Mock Tests (Designed by Experts)' : 'Full-Length Mock Tests (Designed by Experts)'}</li>
+                            <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-emerald-300 shrink-0"></i> Detailed Performance &amp; Section-Wise Analysis</li>
+                            <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-emerald-300 shrink-0"></i> Live Test-Wise &amp; Overall Rank Analysis</li>
+                            <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-emerald-300 shrink-0"></i> ${ex.totalQs} Qs • ${ex.totalMarks} Marks • ${ex.durationMins} Mins (-${neg} Neg)</li>
                         </ul>
                     </div>
                     <button onclick="handleBuyClick('${ex.id}')" ${hasExamAccess(currentStudent, ex.id) ? 'disabled' : ''} class="mt-7 w-full py-3.5 rounded-xl bg-white hover:bg-emerald-50 text-brand-700 font-extrabold text-sm shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-75">
@@ -3718,32 +3839,8 @@
                 </div>`;
             }).join('');
 
-            const ap = getAllPassPricing();
-            const apPct = ap.mrp > ap.price && ap.mrp > 0 ? Math.round(((ap.mrp - ap.price) / ap.mrp) * 100) : 0;
-            const allPassCard = `
-                <div class="bg-gradient-to-br from-amber-500 via-orange-600 to-rose-600 rounded-2xl p-6 sm:p-7 border-2 border-amber-300 shadow-2xl shadow-amber-500/20 flex flex-col justify-between relative overflow-hidden">
-                    <div class="inline-block self-start mb-2 px-3 py-1 rounded-full bg-slate-950 text-amber-300 text-[11px] font-extrabold uppercase tracking-wide">${ap.badge || 'ALL-IN-ONE PASS'}</div>
-                    <div>
-                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/20 text-white">All Exams Included</span>
-                        <h3 class="text-xl sm:text-2xl font-bold mt-3 leading-snug">${ap.title}</h3>
-                        <div class="mt-3 flex items-baseline gap-2 flex-wrap">
-                            <span class="text-4xl font-extrabold">₹${ap.price}</span>
-                            ${ap.mrp > ap.price ? `<span class="text-sm text-amber-100 line-through">₹${ap.mrp}</span>` : ''}
-                            ${apPct > 0 ? `<span class="text-xs font-bold text-slate-950 bg-amber-300 px-2 py-0.5 rounded">${apPct}% OFF</span>` : ''}
-                        </div>
-                        <p class="text-xs sm:text-sm text-amber-50 mt-3">Unlock every active & upcoming electrical exam mock test series with a single pass.</p>
-                        <ul class="mt-5 space-y-2.5 text-sm text-white">
-                            <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-amber-200 shrink-0"></i> All ${examsDB.length} Exam Series Included</li>
-                            <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-amber-200 shrink-0"></i> Unlimited Access to All PRO Mock Tests</li>
-                            <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-amber-200 shrink-0"></i> Full Dashboard Analytics & Rank Analysis</li>
-                        </ul>
-                    </div>
-                    <button onclick="handleBuyClick('all_exams')" ${isPaid ? 'disabled' : ''} class="mt-7 w-full py-3.5 rounded-xl bg-white hover:bg-amber-50 text-orange-700 font-extrabold text-sm shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-75">
-                        ${isPaid ? '<i class="fa-solid fa-circle-check"></i> All-Exam Pass Active' : `<i class="fa-solid fa-crown"></i> Buy All-Exam Pass — ₹${ap.price}`}
-                    </button>
-                </div>`;
-
             grid.innerHTML = freeCard + allPassCard + examCards;
+            renderAdminPricingPostersList();
         }
 
 
