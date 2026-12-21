@@ -1818,7 +1818,7 @@
                             <div>
                                 <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
                                     <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800"><i class="fa-solid fa-lock-open mr-1"></i> Free Mock • Open to All</span>
-                                    <span class="text-xs font-semibold text-slate-500">10 Qs • 13.5 Marks</span>
+                                    <span class="text-xs font-semibold text-slate-500">10 Qs • ${exam.durationMins} Mins</span>
                                 </div>
                                 <h5 class="text-base font-bold text-slate-900">${exam.shortName} Free Mock Test</h5>
                                 <p class="text-xs text-slate-600 mt-1.5">Free access to all students. Experience ${exam.shortName} CBT exam mode with instant review.</p>
@@ -1838,7 +1838,7 @@
                         <div class="rounded-xl p-5 border border-indigo-200 bg-indigo-50/20 flex flex-col justify-between">
                             <div>
                                 <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-                                    <span class="paid-lock-badge px-2.5 py-0.5 rounded-full text-[11px] font-bold ${isPaid || s.isFree ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}"><i class="fa-solid ${isPaid || s.isFree ? 'fa-lock-open' : 'fa-lock'} mr-1"></i> ${s.isFree ? 'Free' : (isPaid ? 'Unlocked' : 'PRO Series')}</span>
+                                    <span class="paid-lock-badge px-2.5 py-0.5 rounded-full text-[11px] font-bold ${s.isFree ? 'bg-emerald-100 text-emerald-800' : (isExamLockedForStudent(currentStudent, exam.id) ? 'bg-rose-100 text-rose-800' : (isPaid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'))}"><i class="fa-solid ${s.isFree || isPaid ? 'fa-lock-open' : (isExamLockedForStudent(currentStudent, exam.id) ? 'fa-ban' : 'fa-lock')} mr-1"></i> ${s.isFree ? 'Free' : (isExamLockedForStudent(currentStudent, exam.id) ? 'Locked' : (isPaid ? 'Unlocked' : 'PRO Series'))}</span>
                                     <span class="text-xs font-semibold text-slate-500">${s.questionCount} Qs • ${exam.durationMins} Mins</span>
                                 </div>
                                 <h5 class="text-base font-bold text-slate-900">${s.title}</h5>
@@ -1849,7 +1849,7 @@
                                 <span class="text-xs font-medium text-slate-500">${exam.durationMins} Mins • CBT</span>
                                 ${isTestLockedAfterAttempt(exam.id, s.id)
                                     ? `<button disabled class="px-4 py-2 rounded-xl bg-slate-200 text-slate-600 text-xs sm:text-sm font-bold cursor-not-allowed shrink-0"><i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i> Submitted</button>`
-                                    : `<button onclick="${s.isFree ? `openCBTModal('${s.id}')` : `handleStartPaidTest('${s.id}')`}" class="px-4 py-2 rounded-xl ${isPaid || s.isFree ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-brand-600 hover:bg-brand-700'} text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors shrink-0">${isPaid || s.isFree ? (hasAttemptedTest(exam.id, s.id) ? 'Re-Attempt Test' : 'Start Test') : 'Unlock & Start'}</button>`
+                                    : `<button onclick="${s.isFree ? `openCBTModal('${s.id}')` : `handleStartPaidTest('${s.id}')`}" class="px-4 py-2 rounded-xl ${isExamLockedForStudent(currentStudent, exam.id) && !s.isFree ? 'bg-rose-600 hover:bg-rose-700' : (isPaid || s.isFree ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-brand-600 hover:bg-brand-700')} text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors shrink-0">${s.isFree ? (hasAttemptedTest(exam.id, s.id) ? 'Re-Attempt Test' : 'Start Test') : (isExamLockedForStudent(currentStudent, exam.id) ? 'Access Locked' : (isPaid ? (hasAttemptedTest(exam.id, s.id) ? 'Re-Attempt Test' : 'Start Test') : 'Unlock & Start'))}</button>`
                                 }
                             </div>
                         </div>
@@ -2275,17 +2275,18 @@
                 document.getElementById('mobile-user-badge').textContent = badgeTxt;
             }
 
+            const hasCurrentExamAccess = hasExamAccess(currentStudent, activeExamId);
+            const isCurrentExamLocked = isExamLockedForStudent(currentStudent, activeExamId);
             document.querySelectorAll('.paid-lock-badge').forEach(el => {
-                el.className = isPaid
-                    ? 'paid-lock-badge px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200'
-                    : 'paid-lock-badge px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200';
-                el.innerHTML = isPaid ? '<i class="fa-solid fa-lock-open mr-1"></i> Unlocked' : '<i class="fa-solid fa-lock mr-1"></i> PRO Series';
-            });
-            document.querySelectorAll('.paid-test-btn').forEach(btn => {
-                btn.textContent = isPaid ? 'Start Test' : 'Unlock & Start';
-                btn.className = isPaid
-                    ? 'paid-test-btn px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition-colors shrink-0'
-                    : 'paid-test-btn px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition-colors shrink-0';
+                if (isCurrentExamLocked) {
+                    el.className = 'paid-lock-badge px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800';
+                    el.innerHTML = '<i class="fa-solid fa-ban mr-1"></i> Locked';
+                } else {
+                    el.className = hasCurrentExamAccess
+                        ? 'paid-lock-badge px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800'
+                        : 'paid-lock-badge px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800';
+                    el.innerHTML = hasCurrentExamAccess ? '<i class="fa-solid fa-lock-open mr-1"></i> Unlocked' : '<i class="fa-solid fa-lock mr-1"></i> PRO Series';
+                }
             });
             const pricingBtn = document.getElementById('pricing-buy-btn');
             if (pricingBtn) {
@@ -2335,8 +2336,12 @@
                 openAuthModal();
                 return;
             }
-            if (currentStudent.plan === "Paid - Full Series") {
-                showToast("You already own the Full Test Series!");
+            if (hasExamAccess(currentStudent, 'all_exams')) {
+                showToast("You already own the All-Exam Pass!");
+                return;
+            }
+            if (checkoutTargetExamId && checkoutTargetExamId !== 'all_exams' && hasExamAccess(currentStudent, checkoutTargetExamId)) {
+                showToast("You already have access to this exam test series!");
                 return;
             }
             const p = getPricingForExam(checkoutTargetExamId);
@@ -2361,15 +2366,17 @@
             const boughtPricing = getPricingForExam(targetId);
             const boughtExam = examsDB.find(e => e.id === targetId);
             if (!Array.isArray(currentStudent.unlockedExams)) currentStudent.unlockedExams = [];
+            if (!Array.isArray(currentStudent.lockedExams)) currentStudent.lockedExams = [];
             if (targetId === 'all_exams') {
                 currentStudent.plan = "Paid - Full Series";
                 if (!currentStudent.unlockedExams.includes('all_exams')) currentStudent.unlockedExams.push('all_exams');
-                currentStudent.purchasedSeries = boughtPricing.title || "All-Exam Pass";
+                currentStudent.lockedExams = [];
+                currentStudent.purchasedSeries = getStudentPurchasedSummary(currentStudent);
             } else {
                 if (!currentStudent.unlockedExams.includes(targetId)) currentStudent.unlockedExams.push(targetId);
+                currentStudent.lockedExams = currentStudent.lockedExams.filter(id => id !== targetId);
                 if (currentStudent.plan !== "Paid - Full Series") currentStudent.plan = "Exam-Wise Pack";
-                const names = currentStudent.unlockedExams.map(id => (examsDB.find(e => e.id === id)?.shortName || id));
-                currentStudent.purchasedSeries = names.join(', ');
+                currentStudent.purchasedSeries = getStudentPurchasedSummary(currentStudent);
             }
             currentStudent.amountPaid = (Number(currentStudent.amountPaid) || 0) + Number(boughtPricing.price || 0);
             const idx = studentsDB.findIndex(s => s.phone === currentStudent.phone);
@@ -2399,17 +2406,58 @@
         function toggleStudentAccess(phone) {
             const s = studentsDB.find(item => item.phone === phone);
             if (!s) return;
-            const isCurrentlyPaid = s.plan === 'Paid - Full Series';
-            s.plan = isCurrentlyPaid ? 'Free Trial' : 'Paid - Full Series';
-            s.amountPaid = isCurrentlyPaid ? 0 : pricingConfig.price;
+            const hasAll = hasExamAccess(s, 'all_exams');
+            if (!Array.isArray(s.unlockedExams)) s.unlockedExams = [];
+            if (!Array.isArray(s.lockedExams)) s.lockedExams = [];
+            if (hasAll) {
+                s.plan = 'Free Trial';
+                s.unlockedExams = s.unlockedExams.filter(id => id !== 'all_exams');
+                s.lockedExams = [];
+                s.amountPaid = 0;
+            } else {
+                s.plan = 'Paid - Full Series';
+                if (!s.unlockedExams.includes('all_exams')) s.unlockedExams.push('all_exams');
+                s.lockedExams = [];
+                s.amountPaid = getAllPassPricing().price || pricingConfig.price;
+            }
+            s.purchasedSeries = getStudentPurchasedSummary(s);
             if (currentStudent && currentStudent.phone === phone) {
-                currentStudent.plan = s.plan;
-                currentStudent.amountPaid = s.amountPaid;
+                currentStudent = s;
                 updateAuthUI();
             }
             persistStudents();
             renderAdminTable();
-            showToast(isCurrentlyPaid ? `Revoked PRO access for ${s.name}` : `Granted PRO access to ${s.name}`);
+            showToast(hasAll ? `Revoked All-Exam Pass for ${s.name}` : `Granted All-Exam Pass to ${s.name}`);
+        }
+
+        function toggleStudentExamAccess(phone, examId) {
+            const s = studentsDB.find(item => item.phone === phone);
+            if (!s) return;
+            if (!Array.isArray(s.unlockedExams)) s.unlockedExams = [];
+            if (!Array.isArray(s.lockedExams)) s.lockedExams = [];
+            const ex = examsDB.find(e => e.id === examId);
+            const exLabel = ex ? ex.shortName : examId;
+            const currentlyUnlocked = hasExamAccess(s, examId);
+
+            if (currentlyUnlocked) {
+                // Lock this specific exam (even if they hold All-Exam Pass)
+                s.unlockedExams = s.unlockedExams.filter(id => id !== examId);
+                if (!s.lockedExams.includes(examId)) s.lockedExams.push(examId);
+                showToast(`Locked ${exLabel} access for ${s.name}`);
+            } else {
+                // Unlock this specific exam
+                s.lockedExams = s.lockedExams.filter(id => id !== examId);
+                if (!s.unlockedExams.includes(examId)) s.unlockedExams.push(examId);
+                if (s.plan === 'Free Trial') s.plan = 'Exam-Wise Pack';
+                showToast(`Granted ${exLabel} access to ${s.name}`);
+            }
+            s.purchasedSeries = getStudentPurchasedSummary(s);
+            if (currentStudent && currentStudent.phone === phone) {
+                currentStudent = s;
+                updateAuthUI();
+            }
+            persistStudents();
+            renderAdminTable();
         }
 
         function openAdminModal() {
@@ -2469,15 +2517,32 @@
                             ${s.plan}
                         </span>
                     </td>
-                    <td class="py-3 px-4 text-xs font-semibold text-indigo-700">${s.purchasedSeries || (isPaid ? 'Full Test Series Pack' : 'Free Starter')}</td>
+                    <td class="py-3 px-4 text-xs font-semibold text-indigo-700">${getStudentPurchasedSummary(s)}</td>
                     <td class="py-3 px-4 text-xs text-slate-500">${s.registeredAt}</td>
                     <td class="py-3 px-4 text-right font-bold text-slate-900">₹${s.amountPaid || 0}</td>
                     <td class="py-3 px-4 text-right font-mono text-xs font-bold text-brand-700">${typeof s.latestScore === 'number' ? `${s.latestScore} / ${s.maxScore || 150}` : 'Not Attempted'}</td>
                     <td class="py-3 px-4 text-center">
-                        <div class="flex flex-wrap items-center justify-center gap-1.5">
-                            <button onclick="toggleStudentAccess('${s.phone}')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors ${isPaid ? 'bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200' : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200'}">
-                                ${isPaid ? 'Revoke' : 'Grant PRO'}
-                            </button>
+                        <div class="flex flex-col items-center gap-1.5">
+                            <div class="flex flex-wrap items-center justify-center gap-1.5">
+                                <button onclick="toggleStudentAccess('${s.phone}')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors ${hasExamAccess(s, 'all_exams') ? 'bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200' : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200'}">
+                                    ${hasExamAccess(s, 'all_exams') ? 'Revoke All' : 'Grant All Pass'}
+                                </button>
+                                <button onclick="allowStudentReattempt('${s.phone}')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition-colors" title="Allow this student to re-attempt tests">
+                                    Allow Re-Attempt
+                                </button>
+                                <button onclick="deleteStudent('${s.phone}')" class="px-2 py-1.5 rounded-lg text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 transition-colors" title="Remove this student">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                            <div class="flex flex-wrap items-center justify-center gap-1">
+                                ${examsDB.map(ex => {
+                                    const unlocked = hasExamAccess(s, ex.id);
+                                    return `<button onclick="toggleStudentExamAccess('${s.phone}','${ex.id}')" class="px-2 py-0.5 rounded text-[10px] font-bold border transition-colors ${unlocked ? 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200' : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200'}" title="${unlocked ? 'Click to Lock' : 'Click to Grant'} ${ex.shortName} access">
+                                        ${unlocked ? '🔓' : '🔒'} ${ex.shortName}
+                                    </button>`;
+                                }).join('')}
+                            </div>
+                        </div>
                             <button onclick="allowStudentReattempt('${s.phone}')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition-colors" title="Allow this student to re-attempt tests">
                                 Allow Re-Attempt
                             </button>
@@ -2930,11 +2995,20 @@
             userAnswers = {};
             visited = new Set([0]);
             markedForReview = new Set();
-            const _activeEx = examsDB.find(e => e.id === activeExamId);
+            let resolvedExamId = activeExamId;
+            if (String(mode).startsWith('series_')) {
+                const sObj = customSeriesDB.find(s => s.id === mode);
+                if (sObj && sObj.examId) {
+                    resolvedExamId = sObj.examId;
+                    activeExamId = sObj.examId;
+                }
+            }
+            const _activeEx = examsDB.find(e => e.id === resolvedExamId) || examsDB[0];
+            const examDurationMins = (_activeEx && Number(_activeEx.durationMins) > 0) ? Number(_activeEx.durationMins) : 120;
             if (_activeEx && typeof _activeEx.negMark === 'number' && mode !== 'daily_quiz') {
                 activeQuestions = activeQuestions.map(q => ({ ...q, marksNeg: _activeEx.negMark }));
             }
-            totalAllocatedSeconds = _activeEx && _activeEx.durationMins ? (_activeEx.durationMins * 60) : (activeQuestions.length * 90);
+            totalAllocatedSeconds = examDurationMins * 60;
             timeLeftSeconds = totalAllocatedSeconds;
             cbtActive = true;
 
@@ -3861,6 +3935,8 @@
 
         function openAdminPreviewSeries(seriesId) {
             isAdminPreview = true;
+            const sObj = customSeriesDB.find(s => s.id === seriesId);
+            if (sObj && sObj.examId) activeExamId = sObj.examId;
             closeAdminModal();
             openCBTModal(seriesId);
             showToast("Admin Preview Mode: Rank & Leaderboard are hidden.");
@@ -4448,11 +4524,46 @@
 
 
         // ---- Exam-Wise Pack + All-Exam Pass Access Control ----
+        function normalizeStudentAccess(student) {
+            if (!student) return { allPass: false, exams: [], lockedExams: [] };
+            if (!Array.isArray(student.unlockedExams)) student.unlockedExams = [];
+            if (!Array.isArray(student.lockedExams)) student.lockedExams = [];
+            if (student.plan === "Paid - Full Series" && !student.unlockedExams.includes('all_exams')) {
+                student.unlockedExams.push('all_exams');
+            }
+            const allPass = student.plan === "Paid - Full Series" || student.unlockedExams.includes('all_exams');
+            return { allPass, exams: student.unlockedExams, lockedExams: student.lockedExams };
+        }
+
         function hasExamAccess(student, examId) {
             if (!student) return false;
-            if (student.plan === "Paid - Full Series") return true;
-            const list = Array.isArray(student.unlockedExams) ? student.unlockedExams : [];
-            return list.includes('all_exams') || list.includes(examId);
+            const acc = normalizeStudentAccess(student);
+            if (!examId) return acc.allPass || acc.exams.length > 0;
+            if (acc.lockedExams.includes(examId)) return false;
+            return acc.allPass || acc.exams.includes(examId);
+        }
+
+        function isExamLockedForStudent(student, examId) {
+            if (!student || !examId) return false;
+            return Array.isArray(student.lockedExams) && student.lockedExams.includes(examId);
+        }
+
+        function getStudentPurchasedSummary(student) {
+            if (!student) return 'Free Starter';
+            const acc = normalizeStudentAccess(student);
+            const parts = [];
+            if (acc.allPass) {
+                const lockedNames = acc.lockedExams
+                    .filter(id => id !== 'all_exams')
+                    .map(id => (examsDB.find(e => e.id === id)?.shortName || id));
+                parts.push(lockedNames.length ? `All-Exam Pass (Locked: ${lockedNames.join(', ')})` : 'All-Exam Pass (All Tests)');
+            } else {
+                const examNames = acc.exams
+                    .filter(id => id !== 'all_exams')
+                    .map(id => (examsDB.find(e => e.id === id)?.shortName || id));
+                if (examNames.length) parts.push(examNames.join(', '));
+            }
+            return parts.length ? parts.join(' • ') : 'Free Starter';
         }
 
         function getAllPassPricing() {
