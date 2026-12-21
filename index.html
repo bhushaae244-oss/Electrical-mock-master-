@@ -112,8 +112,8 @@
                             <button onclick="openAuthModal()" class="px-4 py-2 rounded-xl border border-brand-200 bg-brand-50/70 hover:bg-brand-100 text-brand-700 text-sm font-semibold transition-colors flex items-center gap-1.5">
                                 <i class="fa-solid fa-mobile-screen-button"></i> OTP Login
                             </button>
-                            <button onclick="handleBuyClick()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm shadow-brand-500/25 transition-all">
-                                Buy Pass <span class="js-price-display">₹499</span>
+                            <button id="nav-buy-pass-btn" onclick="handleBuyClick('all_exams')" class="hidden px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm shadow-brand-500/25 transition-all">
+                                Buy Pass <span class="js-all-pass-price">₹499</span>
                             </button>
                         </div>
                         <div id="nav-logged-in" class="hidden flex items-center gap-2">
@@ -151,8 +151,8 @@
                         <button onclick="openAuthModal(); toggleMobileMenu(false);" class="w-full px-4 py-2.5 rounded-xl border border-brand-200 bg-brand-50 text-brand-700 text-sm font-semibold">
                             <i class="fa-solid fa-mobile-screen-button mr-1.5"></i> Student OTP Login
                         </button>
-                        <button onclick="handleBuyClick(); toggleMobileMenu(false);" class="w-full px-4 py-2.5 rounded-xl bg-brand-600 text-white text-sm font-semibold">
-                            Unlock Full Series — <span class="js-price-display">₹499</span>
+                        <button id="mobile-buy-pass-btn" onclick="handleBuyClick('all_exams'); toggleMobileMenu(false);" class="hidden w-full px-4 py-2.5 rounded-xl bg-brand-600 text-white text-sm font-semibold">
+                            All-Exam Pass — <span class="js-all-pass-price">₹499</span>
                         </button>
                     </div>
                     <div id="mobile-logged-in" class="hidden flex items-center justify-between bg-slate-50 border border-slate-200 p-3 rounded-xl">
@@ -201,7 +201,7 @@
                     <button id="home-login-btn" onclick="openAuthModal()" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-brand-600 hover:bg-brand-500 border border-indigo-400/50 text-white font-bold text-sm sm:text-base shadow-lg transition-all hover:-translate-y-0.5 flex items-center justify-center gap-2">
                         <i class="fa-solid fa-mobile-screen-button"></i> Student OTP Login
                     </button>
-                    <button onclick="handleBuyClick('all_exams')" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-white text-slate-900 hover:bg-slate-100 font-bold text-sm sm:text-base shadow-lg transition-all hover:-translate-y-0.5 flex items-center justify-center gap-2">
+                    <button id="hero-all-pass-btn" onclick="handleBuyClick('all_exams')" class="hidden w-full sm:w-auto px-6 py-3.5 rounded-xl bg-white text-slate-900 hover:bg-slate-100 font-bold text-sm sm:text-base shadow-lg transition-all hover:-translate-y-0.5 flex items-center justify-center gap-2">
                         <i class="fa-solid fa-unlock-keyhole text-brand-600"></i> All-Exam Pass — <span class="js-all-pass-price">₹499</span>
                     </button>
                 </div>
@@ -619,6 +619,10 @@
                                 <input type="number" id="admin-input-mrp" min="0" value="999" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-brand-500">
                             </div>
                             <div class="sm:col-span-2">
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Number of Mock Tests (shown on Home Page poster)</label>
+                                <input type="number" id="admin-input-mocks" min="1" value="10" placeholder="e.g., 10" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold outline-none focus:border-brand-500">
+                            </div>
+                            <div class="sm:col-span-2">
                                 <label class="block text-xs font-semibold text-slate-700 mb-1">Pack Title</label>
                                 <input type="text" id="admin-input-title" value="Mahatransco Mock Full Test Series Pack" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-brand-500">
                             </div>
@@ -957,7 +961,7 @@
                     <p class="text-[10px] sm:text-[11px] text-slate-400 truncate">Tech: +2.2 / -0.55 • Non-Tech: +0.5 / -0.125</p>
                 </div>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
+            <div id="cbt-active-controls" class="flex items-center gap-2 shrink-0">
                 <button onclick="openSectionStatusModal()" title="Section-Wise Attempt Summary" class="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 border border-indigo-500 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold text-white transition-colors">
                     <i class="fa-solid fa-layer-group"></i>
                     <span class="hidden sm:inline">Sections</span>
@@ -973,6 +977,9 @@
                     Exit
                 </button>
             </div>
+            <button id="cbt-result-back-btn" onclick="closeCBTModal()" class="hidden px-3.5 py-1.5 rounded-lg bg-white/10 hover:bg-brand-600 text-xs font-semibold transition-colors shrink-0 flex items-center gap-1.5">
+                <i class="fa-solid fa-arrow-left"></i> Back to Portal
+            </button>
         </header>
 
         <!-- Active Exam Split-Screen Body -->
@@ -1613,7 +1620,7 @@
 
             const exam = examsDB.find(e => e.id === activeExamId);
             if (!exam) {
-                panelEl.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-slate-500 border border-slate-200">No exam series added yet. Add one from the Admin Panel.</div>`;
+                panelEl.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-slate-500 border border-slate-200">New exam series are coming soon! Stay tuned.</div>`;
                 return;
             }
 
@@ -1651,7 +1658,7 @@
                         <h3 class="text-xl sm:text-2xl font-bold text-slate-900">${exam.name}</h3>
                         <p class="text-sm text-slate-600">${exam.description}</p>
                         <div class="flex flex-wrap items-center gap-2 pt-1.5">
-                            <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200"><i class="fa-solid fa-file-lines mr-1"></i> ${exam.id === 'mahatransco' ? '10 Full-Length Mock Tests' : 'Full-Length Mock Tests'}</span>
+                            <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200"><i class="fa-solid fa-file-lines mr-1"></i> ${(loadExamPricingMap()[exam.id]?.mockCount || (exam.id === 'mahatransco' ? 10 : '')) ? (loadExamPricingMap()[exam.id]?.mockCount || 10) + ' Full-Length Mock Tests' : 'Full-Length Mock Tests'}</span>
                             <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200"><i class="fa-solid fa-user-graduate mr-1"></i> Designed by Experts</span>
                             <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200"><i class="fa-solid fa-chart-pie mr-1"></i> Detailed Analysis</span>
                             <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200"><i class="fa-solid fa-ranking-star mr-1"></i> Rank Analysis</span>
@@ -1693,7 +1700,10 @@
                             </div>
                             <div class="mt-4 pt-3 border-t border-emerald-100 flex items-center justify-between gap-2">
                                 <span class="text-xs font-semibold text-emerald-700">Free Access</span>
-                                <button onclick="openCBTModal('starter')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors shrink-0">Start Free Mock</button>
+                                ${isTestLockedAfterAttempt(exam.id, 'starter')
+                                    ? `<button disabled class="px-4 py-2 rounded-xl bg-slate-200 text-slate-600 text-xs sm:text-sm font-bold cursor-not-allowed shrink-0"><i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i> Submitted</button>`
+                                    : `<button onclick="openCBTModal('starter')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors shrink-0">${hasAttemptedTest(exam.id, 'starter') ? 'Re-Attempt Mock' : 'Start Free Mock'}</button>`
+                                }
                             </div>
                         </div>` : ''}
 
@@ -1711,16 +1721,19 @@
                             </div>
                             <div class="mt-4 pt-3 border-t border-indigo-100 flex items-center justify-between gap-2">
                                 <span class="text-xs font-medium text-slate-500">${exam.durationMins} Mins • CBT</span>
-                                <button onclick="${s.isFree ? `openCBTModal('${s.id}')` : `handleStartPaidTest('${s.id}')`}" class="paid-test-btn px-4 py-2 rounded-xl ${isPaid || s.isFree ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-brand-600 hover:bg-brand-700'} text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors shrink-0">${isPaid || s.isFree ? 'Start Test' : 'Unlock & Start'}</button>
+                                ${isTestLockedAfterAttempt(exam.id, s.id)
+                                    ? `<button disabled class="px-4 py-2 rounded-xl bg-slate-200 text-slate-600 text-xs sm:text-sm font-bold cursor-not-allowed shrink-0"><i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i> Submitted</button>`
+                                    : `<button onclick="${s.isFree ? `openCBTModal('${s.id}')` : `handleStartPaidTest('${s.id}')`}" class="px-4 py-2 rounded-xl ${isPaid || s.isFree ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-brand-600 hover:bg-brand-700'} text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors shrink-0">${isPaid || s.isFree ? (hasAttemptedTest(exam.id, s.id) ? 'Re-Attempt Test' : 'Start Test') : 'Unlock & Start'}</button>`
+                                }
                             </div>
                         </div>
                         `).join('')}
 
                         ${!customSeriesDB.filter(s => s.examId === exam.id).length ? `
                         <div class="rounded-xl p-5 border border-dashed border-slate-300 bg-slate-50 flex flex-col items-center justify-center text-center text-slate-500 text-xs">
-                            <i class="fa-solid fa-file-circle-plus text-xl text-slate-400 mb-1.5"></i>
-                            <span>No Mock Tests added yet under <strong>${exam.shortName}</strong>.</span>
-                            <span class="text-[11px] text-slate-400 mt-0.5">Upload an Excel sheet in Admin Panel to add mock tests.</span>
+                            <i class="fa-solid fa-clock text-xl text-slate-400 mb-1.5"></i>
+                            <span>Full-length mock tests for <strong>${exam.shortName}</strong> are coming soon!</span>
+                            <span class="text-[11px] text-slate-400 mt-0.5">New mock tests will appear here automatically.</span>
                         </div>
                         ` : ''}
                     </div>
@@ -2728,6 +2741,19 @@
         }
 
         function openCBTModal(mode) {
+            if (!isAdminPreview && mode !== 'daily_quiz') {
+                const who = currentStudent && currentStudent.phone ? currentStudent.phone : 'guest';
+                if (hasAttemptedTest(activeExamId, mode, who)) {
+                    const allows = getReattemptAllowMap();
+                    if (currentStudent && currentStudent.phone && allows[currentStudent.phone]) {
+                        delete allows[currentStudent.phone];
+                        saveReattemptAllowMap(allows);
+                    } else {
+                        showToast("You have already submitted this test. Re-attempt is locked.", true);
+                        return;
+                    }
+                }
+            }
             currentTestMode = mode;
             questionTimes = {};
             questionEnterTs = Date.now();
@@ -2750,7 +2776,7 @@
                 titleEl.textContent = sObj ? sObj.title : "Mock Test";
                 activeQuestions = questionBank.filter(q => q.seriesId === mode);
                 if (!activeQuestions.length) {
-                    showToast("No questions found for this test series. Please add questions in Admin Panel.", true);
+                    showToast("This mock test is currently being prepared. Please check back soon.", true);
                     return;
                 }
             } else {
@@ -2780,6 +2806,10 @@
             document.getElementById('cbt-exam-body').classList.remove('hidden');
             document.getElementById('cbt-result-body').classList.add('hidden');
             document.getElementById('cbt-timer-box').classList.remove('hidden');
+            const activeCtrl = document.getElementById('cbt-active-controls');
+            if (activeCtrl) activeCtrl.classList.remove('hidden');
+            const resBackBtn = document.getElementById('cbt-result-back-btn');
+            if (resBackBtn) resBackBtn.classList.add('hidden');
             document.getElementById('cbt-modal').classList.remove('hidden');
             document.body.classList.add('overflow-hidden');
 
@@ -3108,6 +3138,14 @@
                 document.getElementById('res-rank').textContent = `#${rank} / ${board.length}`;
                 document.getElementById('res-percentile').textContent = `${percentile}%`;
 
+                // Record attempt immediately so the test card switches from "Start Test" to "Submitted"
+                if (currentTestMode !== 'daily_quiz') {
+                    const who = currentStudent && currentStudent.phone ? currentStudent.phone : 'guest';
+                    const _amap = getAttemptsMap();
+                    _amap[_getAttemptKey(who, currentTestMode, activeExamId)] = true;
+                    saveAttemptsMap(_amap);
+                }
+
                 // Save this student's Marks & Rank for this specific test so it displays on the test card
                 saveStudentTestResult(activeExamId, currentTestMode, {
                     score: roundedScore,
@@ -3131,12 +3169,7 @@
                     renderAdminTable();
                 }
 
-                // Record attempt for admin-controlled re-attempt
-                if (currentStudent && currentStudent.phone) {
-                    const _amap = getAttemptsMap();
-                    _amap[_getAttemptKey(currentStudent.phone, currentTestMode)] = true;
-                    saveAttemptsMap(_amap);
-                }
+
             }
             const _reBtn = document.getElementById('btn-reattempt-test');
             if (_reBtn) {
@@ -3154,6 +3187,10 @@
 
             document.getElementById('cbt-exam-body').classList.add('hidden');
             document.getElementById('cbt-timer-box').classList.add('hidden');
+            const activeCtrl = document.getElementById('cbt-active-controls');
+            if (activeCtrl) activeCtrl.classList.add('hidden');
+            const resBackBtn = document.getElementById('cbt-result-back-btn');
+            if (resBackBtn) resBackBtn.classList.remove('hidden');
             const resBody = document.getElementById('cbt-result-body');
             resBody.classList.remove('hidden');
             resBody.scrollTop = 0;
@@ -3296,6 +3333,10 @@
             document.getElementById('cbt-exam-body').classList.remove('hidden');
             document.getElementById('cbt-result-body').classList.add('hidden');
             document.getElementById('cbt-timer-box').classList.remove('hidden');
+            const activeCtrl = document.getElementById('cbt-active-controls');
+            if (activeCtrl) activeCtrl.classList.remove('hidden');
+            const resBackBtn = document.getElementById('cbt-result-back-btn');
+            if (resBackBtn) resBackBtn.classList.add('hidden');
             document.getElementById('cbt-modal').classList.remove('hidden');
             document.body.classList.add('overflow-hidden');
 
@@ -3330,6 +3371,7 @@
             return {
                 price: 199,
                 mrp: 399,
+                mockCount: 10,
                 title: ex ? `${ex.shortName} Exam-Wise Pack` : pricingConfig.title,
                 badge: "Exam-Wise Pack"
             };
@@ -3341,6 +3383,7 @@
             const p = getPricingForExam(sel.value);
             document.getElementById('admin-input-price').value = p.price;
             document.getElementById('admin-input-mrp').value = p.mrp;
+            if (document.getElementById('admin-input-mocks')) document.getElementById('admin-input-mocks').value = p.mockCount || 10;
             document.getElementById('admin-input-title').value = p.title;
             document.getElementById('admin-input-badge').value = p.badge;
         }
@@ -3352,6 +3395,7 @@
             const pObj = {
                 price: Math.max(0, Number(document.getElementById('admin-input-price').value) || 0),
                 mrp: Math.max(0, Number(document.getElementById('admin-input-mrp').value) || 0),
+                mockCount: Math.max(1, Number(document.getElementById('admin-input-mocks')?.value) || 10),
                 title: document.getElementById('admin-input-title').value.trim() || "Mahatransco Mock Full Test Series Pack",
                 badge: document.getElementById('admin-input-badge').value.trim() || "Launch Offer"
             };
@@ -3365,6 +3409,7 @@
             applyPricingToUI();
             updateAuthUI();
             renderIndividualPricingCards();
+            renderPublicExams();
             syncAllPassPriceDisplay();
             const ex = examsDB.find(e => e.id === exId);
             showToast(`Saved ${ex ? ex.shortName : exId} pricing: ₹${pObj.price}`);
@@ -3461,8 +3506,8 @@
         const ATTEMPTS_KEY = 'emm_attempts_v1';
         const REATTEMPT_ALLOW_KEY = 'emm_reattempts_v1';
 
-        function _getAttemptKey(phone, mode) {
-            return `${phone || 'guest'}__${activeExamId || 'mahatransco'}__${mode || 'full'}`;
+        function _getAttemptKey(phone, mode, examId) {
+            return `${phone || 'guest'}__${examId || activeExamId || 'mahatransco'}__${mode || 'full'}`;
         }
 
         function getAttemptsMap() {
@@ -3479,13 +3524,25 @@
             try { localStorage.setItem(REATTEMPT_ALLOW_KEY, JSON.stringify(map)); } catch (e) {}
         }
 
+        function hasAttemptedTest(examId, mode, phoneOverride) {
+            const who = phoneOverride || (currentStudent && currentStudent.phone ? currentStudent.phone : 'guest');
+            const attempts = getAttemptsMap();
+            return !!attempts[_getAttemptKey(who, mode, examId)];
+        }
+
+        function hasAdminReattemptGrant() {
+            if (!currentStudent || !currentStudent.phone) return false;
+            return !!getReattemptAllowMap()[currentStudent.phone];
+        }
+
+        function isTestLockedAfterAttempt(examId, mode) {
+            return hasAttemptedTest(examId, mode) && !hasAdminReattemptGrant();
+        }
+
         function canStudentReattempt(phone, mode) {
             if (!phone) return false;
-            const attempts = getAttemptsMap();
-            const key = _getAttemptKey(phone, mode);
-            if (!attempts[key]) return true; // first attempt is allowed
-            const allows = getReattemptAllowMap();
-            return !!allows[phone]; // admin granted re-attempt
+            if (!hasAttemptedTest(activeExamId, mode, phone)) return true;
+            return !!getReattemptAllowMap()[phone];
         }
 
         function allowStudentReattempt(phone) {
@@ -3493,22 +3550,17 @@
             const allows = getReattemptAllowMap();
             allows[phone] = true;
             saveReattemptAllowMap(allows);
+            renderPublicExams();
             showToast(`Re-attempt enabled by Admin for ${s ? s.name : phone}!`);
         }
 
         function handleReattemptClick() {
             const phone = currentStudent ? currentStudent.phone : null;
             if (!phone || !canStudentReattempt(phone, currentTestMode)) {
-                showToast("Re-attempt is locked. Please ask Admin to allow re-attempt.", true);
+                showToast("Re-attempt is locked for this test. Please contact support for assistance.", true);
                 return;
             }
-            // Consume the admin re-attempt permission for this student once used
-            const allows = getReattemptAllowMap();
-            if (allows[phone]) {
-                delete allows[phone];
-                saveReattemptAllowMap(allows);
-            }
-            openCBTModal(currentTestMode, true);
+            openCBTModal(currentTestMode);
         }
 
 
@@ -3697,6 +3749,7 @@
                     map['mahatransco'] = {
                         price: 199,
                         mrp: 399,
+                        mockCount: 10,
                         title: "Mahatransco Exam-Wise Pack",
                         badge: "10 Full Mocks — Launch Offer"
                     };
@@ -3737,7 +3790,7 @@
                     <div class="min-w-0">
                         <div class="font-bold text-slate-900 text-sm truncate">${p.title || label}</div>
                         <div class="text-xs text-slate-500">
-                            <span class="font-semibold text-brand-700">${label}</span> • ₹${p.price} <span class="line-through text-slate-400">₹${p.mrp || 0}</span> • <span class="text-emerald-700 font-semibold">${p.badge || ''}</span>
+                            <span class="font-semibold text-brand-700">${label}</span> • <strong>${p.mockCount || 10} Mocks</strong> • ₹${p.price} <span class="line-through text-slate-400">₹${p.mrp || 0}</span> • <span class="text-emerald-700 font-semibold">${p.badge || ''}</span>
                         </div>
                     </div>
                     <div class="flex items-center gap-2 shrink-0">
@@ -3797,7 +3850,7 @@
                         </div>
                         <p class="text-xs sm:text-sm text-amber-50 mt-3">Unlock every active &amp; upcoming electrical exam mock test series with a single pass.</p>
                         <ul class="mt-5 space-y-2.5 text-sm text-white">
-                            <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-amber-200 shrink-0"></i> All ${examsDB.length} Exam Series Included</li>
+                            <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-amber-200 shrink-0"></i> All ${examsDB.length} Exam Series Included${ap.mockCount ? ` (${ap.mockCount}+ Full Mocks)` : ""}</li>
                             <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-amber-200 shrink-0"></i> Unlimited Access to All PRO Mock Tests</li>
                             <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-amber-200 shrink-0"></i> Full Dashboard Analytics &amp; Rank Analysis</li>
                         </ul>
@@ -3827,7 +3880,7 @@
                         </div>
                         <p class="text-xs sm:text-sm text-indigo-100 mt-3">${ex.description || 'Designed strictly as per latest official exam pattern.'}</p>
                         <ul class="mt-5 space-y-2.5 text-sm text-white">
-                            <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-emerald-300 shrink-0"></i> ${ex.id === 'mahatransco' ? '10 Full-Length Mock Tests (Designed by Experts)' : 'Full-Length Mock Tests (Designed by Experts)'}</li>
+                            <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-emerald-300 shrink-0"></i> ${p.mockCount || 10} Full-Length Mock Tests (Designed by Experts)</li>
                             <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-emerald-300 shrink-0"></i> Detailed Performance &amp; Section-Wise Analysis</li>
                             <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-emerald-300 shrink-0"></i> Live Test-Wise &amp; Overall Rank Analysis</li>
                             <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-emerald-300 shrink-0"></i> ${ex.totalQs} Qs • ${ex.totalMarks} Marks • ${ex.durationMins} Mins (-${neg} Neg)</li>
@@ -4127,9 +4180,15 @@
         }
 
         function syncAllPassPriceDisplay() {
-            const ap = getAllPassPricing();
+            const map = loadExamPricingMap();
+            const hasAllPass = !!map['all_exams'];
+            const ap = hasAllPass ? map['all_exams'] : getAllPassPricing();
             document.querySelectorAll('.js-all-pass-price').forEach(el => {
                 el.textContent = `₹${ap.price}`;
+            });
+            ['hero-all-pass-btn', 'nav-buy-pass-btn', 'mobile-buy-pass-btn'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.toggle('hidden', !hasAllPass);
             });
         }
 
@@ -4174,6 +4233,7 @@
         syncExamSelects();
         loadExamPricingToForm();
         renderIndividualPricingCards();
+        syncAllPassPriceDisplay();
         updateQBankCounts();
         renderAdminTable();
         renderQuestionBankList();
