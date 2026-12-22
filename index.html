@@ -192,6 +192,20 @@
             box-shadow: var(--card-shadow);
         }
 
+        /* Anti-cheat: disable text selection during active CBT exam */
+        #cbt-exam-body.cbt-nocopy {
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+        }
+        /* Desktop collapsible question palette */
+        @media (min-width: 1024px) {
+            #palette-drawer.palette-desktop-collapsed {
+                display: none !important;
+            }
+        }
         /* Mobile safe-area bottom spacing for CBT bar */
         @supports (padding-bottom: env(safe-area-inset-bottom)) {
             #cbt-exam-body > div > div:last-child {
@@ -313,7 +327,7 @@
                 </p>
 
                 <p class="mt-5 text-sm sm:text-lg text-slate-300 max-w-2xl mx-auto leading-relaxed break-words">
-                    Practice with exam-grade online mock tests designed strictly <strong class="text-white">As per Latest Official Exam Pattern</strong> for Mahatransco, Mahagenco, MSEDCL, SSC JE, and RRB JE Electrical Engineering aspirants. Full split-screen laptop CBT with keyboard shortcuts and a smooth mobile drawer.
+                    Practice with exam-grade online mock tests designed strictly <strong class="text-white">As per Latest Official Exam Pattern</strong> for Mahatransco, Mahagenco, MSEDCL, SSC JE, and RRB JE Electrical Engineering aspirants. Full split-screen laptop CBT with a smooth mobile drawer.
                 </p>
 
                 <div class="mt-8 sm:mt-10 flex flex-col sm:flex-row items-center justify-center gap-3.5 sm:gap-4 w-full max-w-md sm:max-w-none mx-auto">
@@ -728,9 +742,14 @@
                     <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <h4 class="text-base font-bold text-slate-900">Existing Exam Series (<span id="admin-exams-count">4</span>)</h4>
-                            <button onclick="toggleStarterDummyTest()" id="btn-toggle-starter" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-200 text-xs font-bold transition-colors">
-                                <i class="fa-solid fa-eye-slash mr-1"></i> Hide Free Starter Dummy Test
-                            </button>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button onclick="toggleDailyQuizTab()" id="btn-toggle-daily-quiz" class="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition-colors">
+                                    <i class="fa-solid fa-fire mr-1"></i> Disable Daily Quiz Tab
+                                </button>
+                                <button onclick="toggleStarterDummyTest()" id="btn-toggle-starter" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-200 text-xs font-bold transition-colors">
+                                    <i class="fa-solid fa-eye-slash mr-1"></i> Hide Free Starter Dummy Test
+                                </button>
+                            </div>
                         </div>
                         <div id="admin-exams-list" class="space-y-3"></div>
                     </div>
@@ -1100,6 +1119,10 @@
                 </div>
             </div>
             <div id="cbt-active-controls" class="flex items-center gap-2 shrink-0">
+                <button onclick="togglePaletteDrawer()" id="btn-toggle-palette-hdr" title="Open / Close Question Palette" class="flex items-center gap-1.5 bg-slate-700 hover:bg-slate-600 border border-slate-600 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold text-white transition-colors">
+                    <i class="fa-solid fa-grip"></i>
+                    <span class="hidden sm:inline">Palette</span>
+                </button>
                 <button onclick="openSectionStatusModal()" title="Section-Wise Attempt Summary" class="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 border border-indigo-500 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold text-white transition-colors">
                     <i class="fa-solid fa-layer-group"></i>
                     <span class="hidden sm:inline">Sections</span>
@@ -1121,7 +1144,7 @@
         </header>
 
         <!-- Active Exam Split-Screen Body -->
-        <div id="cbt-exam-body" class="flex-1 flex flex-col lg:flex-row overflow-hidden relative">
+        <div id="cbt-exam-body" class="cbt-nocopy flex-1 flex flex-col lg:flex-row overflow-hidden relative">
             <!-- Left Panel: Question Area -->
             <div class="flex-1 flex flex-col overflow-hidden bg-white">
                 <!-- Question Meta Bar -->
@@ -1163,12 +1186,7 @@
                             Clear Response
                         </button>
                     </div>
-                    <div class="text-xs text-slate-500 flex items-center gap-1.5">
-                        <i class="fa-solid fa-keyboard text-slate-400"></i>
-                        <kbd class="px-1.5 py-0.5 bg-white border rounded font-mono text-[11px]">1-4</kbd> Select
-                        <kbd class="px-1.5 py-0.5 bg-white border rounded font-mono text-[11px] ml-1">P</kbd>/<kbd class="px-1.5 py-0.5 bg-white border rounded font-mono text-[11px]">N</kbd> Prev/Next
-                        <kbd class="px-1.5 py-0.5 bg-white border rounded font-mono text-[11px] ml-1">S</kbd> Save & Next
-                    </div>
+
                     <div class="flex items-center gap-2.5">
                         <button onclick="prevQuestion()" id="btn-prev" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-sm font-semibold disabled:opacity-40 transition-colors">
                             <i class="fa-solid fa-chevron-left mr-1"></i> Previous
@@ -1215,7 +1233,7 @@
                             </div>
                         </div>
                     </div>
-                    <button onclick="togglePaletteDrawer(false)" class="lg:hidden w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center">
+                    <button onclick="togglePaletteDrawer(false)" title="Hide Question Palette" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center shrink-0">
                         <i class="fa-solid fa-xmark"></i>
                     </button>
                 </div>
@@ -1679,14 +1697,18 @@
             const panelEl = document.getElementById('dynamic-exam-panel');
             if (!tabStrip || !panelEl) return;
 
+            const quizEnabled = isDailyQuizEnabled();
+            if (!quizEnabled && activeExamId === 'daily_quiz') {
+                activeExamId = examsDB[0]?.id || 'mahatransco';
+            }
             tabStrip.innerHTML = examsDB.map(ex => {
                 const active = ex.id === activeExamId;
                 return `<button onclick="switchExamTab('${ex.id}')" class="shrink-0 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 border ${active ? 'bg-brand-600 text-white shadow-md shadow-brand-500/20 border-brand-600' : 'bg-white text-slate-700 hover:bg-slate-50 border-slate-200'}">
                     <i class="fa-solid ${ex.status === 'Active' ? 'fa-bolt' : 'fa-clock text-slate-400'}"></i> ${ex.shortName}
                 </button>`;
-            }).join('') + `<button onclick="switchExamTab('daily_quiz')" class="shrink-0 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 border ${activeExamId === 'daily_quiz' ? 'bg-amber-500 text-white shadow-md shadow-amber-500/25 border-amber-500' : 'bg-amber-50 text-amber-800 hover:bg-amber-100 border-amber-200'}">
+            }).join('') + (quizEnabled ? `<button onclick="switchExamTab('daily_quiz')" class="shrink-0 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 border ${activeExamId === 'daily_quiz' ? 'bg-amber-500 text-white shadow-md shadow-amber-500/25 border-amber-500' : 'bg-amber-50 text-amber-800 hover:bg-amber-100 border-amber-200'}">
                     <i class="fa-solid fa-fire"></i> Daily Quiz
-                </button>`;
+                </button>` : '');
 
             if (activeExamId === 'daily_quiz') {
                 const qBoard = getExamLeaderboard('daily_quiz');
@@ -1806,10 +1828,7 @@
                             <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200"><i class="fa-solid fa-ranking-star mr-1"></i> Rank Analysis</span>
                         </div>
                     </div>
-                    <div class="hidden lg:flex items-center gap-2 text-xs text-slate-500 bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200 shrink-0">
-                        <i class="fa-solid fa-keyboard text-brand-600"></i>
-                        Shortcuts: <kbd class="px-1.5 py-0.5 bg-white rounded border font-mono text-[11px]">1-4</kbd> Select • <kbd class="px-1.5 py-0.5 bg-white rounded border font-mono text-[11px]">P</kbd>/<kbd class="px-1.5 py-0.5 bg-white rounded border font-mono text-[11px]">N</kbd> Nav • <kbd class="px-1.5 py-0.5 bg-white rounded border font-mono text-[11px]">S</kbd> Save
-                    </div>
+
                 </div>
                 <!-- Tests inside this exam (Hidden inside a clickable tab button until opened) -->
                 <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-4">
@@ -1843,7 +1862,7 @@
                             <div class="mt-4 pt-3 border-t border-emerald-100 flex items-center justify-between gap-2">
                                 <span class="text-xs font-semibold text-emerald-700">Free Access</span>
                                 ${isTestLockedAfterAttempt(exam.id, 'starter')
-                                    ? `<button disabled class="px-4 py-2 rounded-xl bg-slate-200 text-slate-600 text-xs sm:text-sm font-bold cursor-not-allowed shrink-0"><i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i> Submitted</button>`
+                                    ? `<div class="flex flex-wrap items-center gap-2 shrink-0"><button disabled class="px-3.5 py-2 rounded-xl bg-slate-200 text-slate-600 text-xs font-bold cursor-not-allowed"><i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i> Submitted</button><button onclick="openSavedTestAnalysis('${exam.id}', 'starter')" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition-colors"><i class="fa-solid fa-chart-pie mr-1"></i> Test Analysis</button></div>`
                                     : `<button onclick="openCBTModal('starter')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors shrink-0">${hasAttemptedTest(exam.id, 'starter') ? 'Re-Attempt Mock' : 'Start Free Mock'}</button>`
                                 }
                             </div>
@@ -1864,7 +1883,7 @@
                             <div class="mt-4 pt-3 border-t border-indigo-100 flex items-center justify-between gap-2">
                                 <span class="text-xs font-medium text-slate-500">${exam.durationMins} Mins • CBT</span>
                                 ${isTestLockedAfterAttempt(exam.id, s.id)
-                                    ? `<button disabled class="px-4 py-2 rounded-xl bg-slate-200 text-slate-600 text-xs sm:text-sm font-bold cursor-not-allowed shrink-0"><i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i> Submitted</button>`
+                                    ? `<div class="flex flex-wrap items-center gap-2 shrink-0"><button disabled class="px-3.5 py-2 rounded-xl bg-slate-200 text-slate-600 text-xs font-bold cursor-not-allowed"><i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i> Submitted</button><button onclick="openSavedTestAnalysis('${exam.id}', '${s.id}')" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition-colors"><i class="fa-solid fa-chart-pie mr-1"></i> Test Analysis</button></div>`
                                     : `<button onclick="${s.isFree ? `openCBTModal('${s.id}')` : `handleStartPaidTest('${s.id}')`}" class="px-4 py-2 rounded-xl ${isExamLockedForStudent(currentStudent, exam.id) && !s.isFree ? 'bg-rose-600 hover:bg-rose-700' : (isPaid || s.isFree ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-brand-600 hover:bg-brand-700')} text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors shrink-0">${s.isFree ? (hasAttemptedTest(exam.id, s.id) ? 'Re-Attempt Test' : 'Start Test') : (isExamLockedForStudent(currentStudent, exam.id) ? 'Access Locked' : (isPaid ? (hasAttemptedTest(exam.id, s.id) ? 'Re-Attempt Test' : 'Start Test') : 'Unlock & Start'))}</button>`
                                 }
                             </div>
@@ -2204,12 +2223,18 @@
         function togglePaletteDrawer(open) {
             const drawer = document.getElementById('palette-drawer');
             const backdrop = document.getElementById('palette-backdrop');
-            if (open) {
-                drawer.classList.remove('translate-x-full');
-                backdrop.classList.remove('hidden');
-            } else {
-                drawer.classList.add('translate-x-full');
+            if (!drawer || !backdrop) return;
+            const isDesktop = window.innerWidth >= 1024;
+            if (isDesktop) {
+                const currentlyCollapsed = drawer.classList.contains('palette-desktop-collapsed');
+                const shouldOpen = (typeof open === 'boolean') ? open : currentlyCollapsed;
+                drawer.classList.toggle('palette-desktop-collapsed', !shouldOpen);
                 backdrop.classList.add('hidden');
+            } else {
+                const currentlyClosed = drawer.classList.contains('translate-x-full');
+                const shouldOpen = (typeof open === 'boolean') ? open : currentlyClosed;
+                drawer.classList.toggle('translate-x-full', !shouldOpen);
+                backdrop.classList.toggle('hidden', !shouldOpen);
             }
         }
 
@@ -2639,6 +2664,11 @@
                                 <button onclick="allowStudentReattempt('${s.phone}')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition-colors" title="Allow this student to re-attempt tests">
                                     Allow Re-Attempt
                                 </button>
+                                ${(() => {
+                                    const subs = getAllStudentTestResults(s.phone).filter(r => !!r.reviewHTML);
+                                    if (!subs.length) return '';
+                                    return subs.map(r => `<button onclick="openSavedTestAnalysis('${r.examId}', '${r.mode}', '${s.phone}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 transition-colors" title="View full test analysis for ${r.testTitle || r.mode}"><i class="fa-solid fa-chart-pie mr-1"></i>${(r.testTitle || r.mode).slice(0, 18)}</button>`).join('');
+                                })()}
                                 <button onclick="deleteStudent('${s.phone}')" class="px-2 py-1.5 rounded-lg text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 transition-colors" title="Remove this student">
                                     <i class="fa-solid fa-trash-can"></i>
                                 </button>
@@ -3064,6 +3094,7 @@
                 }
             }
             currentTestMode = mode;
+            cheatWarnings = 0;
             questionTimes = {};
             questionEnterTs = Date.now();
             const titleEl = document.getElementById('cbt-test-title');
@@ -3297,8 +3328,49 @@
             }
         });
 
+        // ---- Anti-Cheat Protection during active CBT Exam ----
+        let cheatWarnings = 0;
+        const MAX_CHEAT_WARNINGS = 3;
+
+        function recordCheatWarning(reason) {
+            if (!cbtActive || isAdminPreview) return;
+            cheatWarnings++;
+            if (cheatWarnings >= MAX_CHEAT_WARNINGS) {
+                showToast(`Anti-Cheat: ${reason} (${cheatWarnings}/${MAX_CHEAT_WARNINGS}). Auto-submitting test.`, true);
+                autoSubmitOnTimeout();
+            } else {
+                showToast(`Warning ${cheatWarnings}/${MAX_CHEAT_WARNINGS}: ${reason}. Do not switch tabs or copy questions.`, true);
+            }
+        }
+
+        document.addEventListener('copy', (e) => {
+            if (cbtActive && !isAdminPreview) {
+                e.preventDefault();
+                showToast("Copying questions is disabled during the exam.", true);
+            }
+        });
+        document.addEventListener('cut', (e) => {
+            if (cbtActive && !isAdminPreview) e.preventDefault();
+        });
+        document.addEventListener('contextmenu', (e) => {
+            if (cbtActive && !isAdminPreview && e.target.closest('#cbt-exam-body')) {
+                e.preventDefault();
+                showToast("Right-click is disabled during the exam.", true);
+            }
+        });
+        document.addEventListener('keydown', (e) => {
+            if (!cbtActive || isAdminPreview) return;
+            if ((e.ctrlKey || e.metaKey) && ['c', 'x', 'a', 'u', 's', 'p'].includes(e.key.toLowerCase())) {
+                e.preventDefault();
+                showToast("Shortcuts for copy/save/print are disabled during the exam.", true);
+            }
+        });
+
         document.addEventListener('visibilitychange', () => {
-            if (!document.hidden && cbtActive) {
+            if (!cbtActive) return;
+            if (document.hidden) {
+                recordCheatWarning("Tab switch detected");
+            } else {
                 updateTimerDisplay();
             }
         });
@@ -3379,24 +3451,7 @@
             }
         }
 
-        // Laptop Keyboard Shortcuts
-        document.addEventListener('keydown', (e) => {
-            if (!cbtActive || document.getElementById('cbt-exam-body').classList.contains('hidden')) return;
-            if (!document.getElementById('confirm-dialog').classList.contains('hidden')) return;
-            const key = e.key.toLowerCase();
-            if (['1', '2', '3', '4'].includes(key)) {
-                const idx = Number(key) - 1;
-                const q = activeQuestions[currentIndex];
-                if (q && idx < q.options.length) {
-                    userAnswers[q.id] = idx;
-                    renderQuestion();
-                }
-            } else if (key === 'n' || key === 's') {
-                saveAndNext();
-            } else if (key === 'p') {
-                prevQuestion();
-            }
-        });
+
 
         function renderPalette() {
             const grid = document.getElementById('palette-grid');
@@ -3623,13 +3678,28 @@
                     saveAttemptsMap(_amap);
                 }
 
-                // Save this student's Marks & Rank for this specific test so it displays on the test card
+                // Save this student's Marks, Rank & full Answer Analysis for this specific test
                 saveStudentTestResult(activeExamId, currentTestMode, {
                     score: roundedScore,
                     maxScore: roundedMax,
                     rank: rank,
                     total: board.length,
-                    accuracy: accuracyPct
+                    accuracy: accuracyPct,
+                    correct,
+                    incorrect,
+                    unattempted,
+                    percentile,
+                    totalSpentSec,
+                    avgTimeSec,
+                    techScore: Number(techScore.toFixed(2)),
+                    techMax: Number(techMax.toFixed(2)),
+                    nonTechScore: Number(nonTechScore.toFixed(3)),
+                    nonTechMax: Number(nonTechMax.toFixed(2)),
+                    testTitle: document.getElementById('cbt-test-title')?.textContent || 'Mock Test',
+                    reviewHTML: rev.innerHTML,
+                    topicHTML: document.getElementById('topic-analysis-body')?.innerHTML || '',
+                    tipHTML: document.getElementById('weak-topic-tip')?.innerHTML || '',
+                    leaderboard: board
                 });
                 renderPublicExams();
 
@@ -4084,8 +4154,33 @@
             const currentlyVisible = isStarterTestVisible();
             try { localStorage.setItem(HIDE_STARTER_KEY, currentlyVisible ? '1' : '0'); } catch (e) {}
             updateStarterToggleBtn();
+        updateDailyQuizToggleBtn();
             renderPublicExams();
             showToast(currentlyVisible ? 'Free Starter dummy test hidden from front page.' : 'Free Starter test is now visible.');
+        }
+
+        const HIDE_DAILY_QUIZ_KEY = 'emm_hide_daily_quiz_v1';
+        function isDailyQuizEnabled() {
+            try { return localStorage.getItem(HIDE_DAILY_QUIZ_KEY) !== '1'; } catch (e) { return true; }
+        }
+        function updateDailyQuizToggleBtn() {
+            const btn = document.getElementById('btn-toggle-daily-quiz');
+            if (!btn) return;
+            if (isDailyQuizEnabled()) {
+                btn.innerHTML = '<i class="fa-solid fa-fire mr-1"></i> Disable Daily Quiz Tab';
+            } else {
+                btn.innerHTML = '<i class="fa-solid fa-fire mr-1"></i> Enable Daily Quiz Tab';
+            }
+        }
+        function toggleDailyQuizTab() {
+            const enabled = isDailyQuizEnabled();
+            try { localStorage.setItem(HIDE_DAILY_QUIZ_KEY, enabled ? '1' : '0'); } catch (e) {}
+            if (enabled && activeExamId === 'daily_quiz') {
+                activeExamId = examsDB[0]?.id || 'mahatransco';
+            }
+            updateDailyQuizToggleBtn();
+            renderPublicExams();
+            showToast(enabled ? 'Daily Quiz tab hidden from dashboard.' : 'Daily Quiz tab enabled on dashboard.');
         }
 
         function deleteStudent(phone) {
@@ -4714,8 +4809,8 @@
         // ---- Per-Student Test Marks & Rank Badge on Test Cards ----
         const STUDENT_TEST_RESULTS_KEY = 'emm_student_test_results_v1';
 
-        function _studentTestKey(examId, mode) {
-            const who = currentStudent && currentStudent.phone ? currentStudent.phone : 'guest';
+        function _studentTestKey(examId, mode, phoneOverride) {
+            const who = phoneOverride || (currentStudent && currentStudent.phone ? currentStudent.phone : 'guest');
             return `${who}__${examId || 'mahatransco'}__${mode || 'starter'}`;
         }
 
@@ -4727,11 +4822,24 @@
             } catch (e) {}
         }
 
-        function getStudentTestResult(examId, mode) {
+        function getStudentTestResult(examId, mode, phoneOverride) {
             try {
                 const map = JSON.parse(localStorage.getItem(STUDENT_TEST_RESULTS_KEY) || '{}');
-                return map[_studentTestKey(examId, mode)] || null;
+                return map[_studentTestKey(examId, mode, phoneOverride)] || null;
             } catch (e) { return null; }
+        }
+
+        function getAllStudentTestResults(phone) {
+            try {
+                const map = JSON.parse(localStorage.getItem(STUDENT_TEST_RESULTS_KEY) || '{}');
+                const prefix = `${phone}__`;
+                return Object.entries(map)
+                    .filter(([k, v]) => k.startsWith(prefix) && v)
+                    .map(([k, v]) => {
+                        const parts = k.split('__');
+                        return { key: k, phone: parts[0], examId: parts[1] || 'mahatransco', mode: parts.slice(2).join('__') || 'starter', ...v };
+                    });
+            } catch (e) { return []; }
         }
 
         function renderTestResultBadge(examId, mode) {
@@ -4742,6 +4850,57 @@
                 <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200"><i class="fa-solid fa-star text-amber-500 mr-1"></i> Marks: ${r.score} / ${r.maxScore}</span>
                 <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200"><i class="fa-solid fa-trophy text-amber-500 mr-1"></i> Rank: #${r.rank} / ${r.total}</span>
             </div>`;
+        }
+
+        function openSavedTestAnalysis(examId, mode, phoneOverride) {
+            const r = getStudentTestResult(examId, mode, phoneOverride);
+            if (!r || !r.reviewHTML) {
+                showToast("Detailed analysis is available for tests submitted after this update.", true);
+                return;
+            }
+            if (phoneOverride) closeAdminModal();
+            activeExamId = examId;
+            currentTestMode = mode;
+            const titleEl = document.getElementById('cbt-test-title');
+            const stuLabel = phoneOverride ? (studentsDB.find(st => st.phone === phoneOverride)?.name || phoneOverride) : '';
+            if (titleEl) titleEl.textContent = stuLabel
+                ? `${r.testTitle || 'Mock Test'} — ${stuLabel} (Admin View)`
+                : `${r.testTitle || 'Mock Test'} — Analysis`;
+            document.getElementById('res-score').textContent = `${r.score} / ${r.maxScore}`;
+            document.getElementById('res-correct').textContent = r.correct ?? 0;
+            document.getElementById('res-incorrect').textContent = r.incorrect ?? 0;
+            document.getElementById('res-unattempted').textContent = r.unattempted ?? 0;
+            document.getElementById('res-accuracy').textContent = `${r.accuracy ?? 0}%`;
+            document.getElementById('res-total-time').textContent = formatSecs(r.totalSpentSec || 0);
+            document.getElementById('res-avg-time').textContent = `${r.avgTimeSec || 0}s`;
+            document.getElementById('res-rank').textContent = `#${r.rank || 1} / ${r.total || 1}`;
+            document.getElementById('res-percentile').textContent = `${r.percentile ?? 100}%`;
+            document.getElementById('res-tech-score').textContent = `${r.techScore ?? 0} / ${r.techMax ?? 0}`;
+            document.getElementById('res-nontech-score').textContent = `${r.nonTechScore ?? 0} / ${r.nonTechMax ?? 0}`;
+            const topicBody = document.getElementById('topic-analysis-body');
+            if (topicBody && r.topicHTML) topicBody.innerHTML = r.topicHTML;
+            const tipEl = document.getElementById('weak-topic-tip');
+            if (tipEl && r.tipHTML) { tipEl.innerHTML = r.tipHTML; tipEl.classList.remove('hidden'); }
+            const revEl = document.getElementById('review-container');
+            if (revEl) revEl.innerHTML = r.reviewHTML;
+            if (Array.isArray(r.leaderboard)) {
+                window._lastTestBoard = r.leaderboard;
+                window._lastTestLabel = r.testTitle || 'Mock Test';
+                switchLeaderboardView('test');
+            }
+            const _reBtn = document.getElementById('btn-reattempt-test');
+            if (_reBtn) _reBtn.classList.add('hidden');
+            document.getElementById('cbt-exam-body').classList.add('hidden');
+            document.getElementById('cbt-timer-box').classList.add('hidden');
+            const activeCtrl = document.getElementById('cbt-active-controls');
+            if (activeCtrl) activeCtrl.classList.add('hidden');
+            const resBackBtn = document.getElementById('cbt-result-back-btn');
+            if (resBackBtn) resBackBtn.classList.remove('hidden');
+            const resBody = document.getElementById('cbt-result-body');
+            resBody.classList.remove('hidden');
+            document.getElementById('cbt-modal').classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+            resBody.scrollTop = 0;
         }
 
         // Initial Render
