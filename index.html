@@ -589,9 +589,7 @@
                     <button onclick="switchAdminTab('excel')" id="admin-tab-btn-excel" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 transition-all flex items-center gap-1.5">
                         <i class="fa-solid fa-file-excel"></i> Upload Excel / CSV
                     </button>
-                    <button onclick="switchAdminTab('manual')" id="admin-tab-btn-manual" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 transition-all flex items-center gap-1.5">
-                        <i class="fa-solid fa-circle-plus"></i> Add Question & Bank
-                    </button>
+
                     <button onclick="switchAdminTab('quizq')" id="admin-tab-btn-quizq" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-amber-700 hover:bg-amber-50 border border-amber-200 transition-all flex items-center gap-1.5">
                         <i class="fa-solid fa-fire"></i> Quiz Questions
                     </button>
@@ -865,10 +863,14 @@
                                 <label class="block text-xs font-semibold text-slate-700 mb-1">New Test Series Title (optional)</label>
                                 <input type="text" id="excel-series-title" placeholder="e.g., Mahatransco Full Mock #2" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:border-brand-500">
                             </div>
-                            <div class="flex items-end">
-                                <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 px-3 py-2.5 rounded-xl w-full cursor-pointer">
+                            <div class="flex flex-col gap-2 justify-end">
+                                <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 px-3 py-2 rounded-xl w-full cursor-pointer">
                                     <input type="checkbox" id="excel-create-series" checked class="rounded text-brand-600">
                                     <span>Create 1 Test Series from this sheet</span>
+                                </label>
+                                <label class="flex items-center gap-2 text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-2 rounded-xl w-full cursor-pointer">
+                                    <input type="checkbox" id="excel-is-free" class="rounded text-emerald-600">
+                                    <span><i class="fa-solid fa-lock-open mr-1"></i> Make this test Free (Open to All)</span>
                                 </label>
                             </div>
                         </div>
@@ -877,8 +879,25 @@
                             <input type="file" id="excel-file-input" accept=".xlsx,.xls,.csv" onchange="handleExcelUpload(event)" class="hidden">
                             <i class="fa-solid fa-cloud-arrow-up text-3xl text-brand-500 mb-2"></i>
                             <div class="text-sm font-bold text-slate-800">Click to select Excel (.xlsx / .xls) or CSV file</div>
-                            <div class="text-xs text-slate-500 mt-1 break-words">Columns: <code>section, question, optionA, optionB, optionC, optionD, correct, explanation, image</code> (<code>image</code> is optional: URL or path like <code>diagrams/q1.png</code>)</div>
+                            <div class="text-xs text-slate-500 mt-1 break-words">Columns: <code>section, question, optionA, optionB, optionC, optionD, optionE, correct, explanation, image</code> (<code>optionE</code> &amp; <code>image</code> are optional — use 4 or 5 options as needed)</div>
                         </label>
+
+                        <!-- Simple Multi-Image Picker (No GitHub folder needed) -->
+                        <div class="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-4 space-y-2.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <h5 class="text-xs sm:text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                                        <i class="fa-solid fa-images text-emerald-600"></i> Quick Question Images (Optional)
+                                    </h5>
+                                    <p class="text-[11px] text-slate-600">Select diagram photos from your phone/PC. Matches by filename (e.g. <code>q1.png</code>) or question number (<code>1.png</code>) automatically.</p>
+                                </div>
+                                <label class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer flex items-center gap-1.5 shrink-0">
+                                    <i class="fa-solid fa-folder-plus"></i> Select Images
+                                    <input type="file" id="excel-images-input" accept="image/*" multiple onchange="handleExcelImagesPick(event)" class="hidden">
+                                </label>
+                            </div>
+                            <div id="excel-images-summary" class="text-[11px] font-semibold text-emerald-800">No extra images selected yet.</div>
+                        </div>
 
                         <div id="excel-preview-section" class="hidden space-y-3 pt-2">
                             <div class="flex items-center justify-between">
@@ -1560,6 +1579,40 @@
             <button onclick="closeSectionStatusModal()" class="mt-4 w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
                 Close
             </button>
+        </div>
+    </div>
+
+
+    <!-- ==================== ADMIN EXCEL SHEET VIEWER MODAL ==================== -->
+    <div id="excel-viewer-modal" class="fixed inset-0 z-[70] hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-6">
+        <div class="bg-white rounded-2xl w-full max-w-6xl max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between gap-2 shrink-0">
+                <div class="truncate">
+                    <h3 id="excel-viewer-title" class="font-bold text-sm sm:text-base truncate">Excel Sheet Preview</h3>
+                    <p id="excel-viewer-sub" class="text-[11px] text-slate-400 truncate">0 questions</p>
+                </div>
+                <button onclick="closeExcelViewerModal()" class="px-3.5 py-1.5 rounded-lg bg-white/10 hover:bg-rose-600 text-xs font-semibold shrink-0">Close</button>
+            </div>
+            <div class="flex-1 overflow-auto custom-scroll p-3 sm:p-5 bg-slate-50">
+                <table class="w-full min-w-[900px] text-left text-xs border-collapse bg-white border border-slate-200 rounded-xl overflow-hidden">
+                    <thead class="bg-slate-100 text-slate-700 font-bold sticky top-0">
+                        <tr>
+                            <th class="py-2 px-2.5">#</th>
+                            <th class="py-2 px-2.5">Section</th>
+                            <th class="py-2 px-2.5">Question</th>
+                            <th class="py-2 px-2.5">Option A</th>
+                            <th class="py-2 px-2.5">Option B</th>
+                            <th class="py-2 px-2.5">Option C</th>
+                            <th class="py-2 px-2.5">Option D</th>
+                            <th class="py-2 px-2.5">Option E</th>
+                            <th class="py-2 px-2.5">Ans</th>
+                            <th class="py-2 px-2.5">Image</th>
+                            <th class="py-2 px-2.5">Explanation</th>
+                        </tr>
+                    </thead>
+                    <tbody id="excel-viewer-body" class="divide-y divide-slate-100"></tbody>
+                </table>
+            </div>
         </div>
     </div>
 
@@ -2520,7 +2573,7 @@
 
         // ---- 7. Owner Admin Dashboard ----
         function switchAdminTab(tab) {
-            ['students', 'exams', 'pricing', 'excel', 'manual', 'quizq'].forEach(t => {
+            ['students', 'exams', 'pricing', 'excel', 'quizq'].forEach(t => {
                 document.getElementById(`admin-panel-${t}`).classList.toggle('hidden', t !== tab);
                 const btn = document.getElementById(`admin-tab-btn-${t}`);
                 btn.className = t === tab
@@ -2769,6 +2822,14 @@
             if (cStr === 'B' || cStr === '1') correctIdx = 1;
             else if (cStr === 'C' || cStr === '2') correctIdx = 2;
             else if (cStr === 'D' || cStr === '3') correctIdx = 3;
+            else if (cStr === 'E' || cStr === '4') correctIdx = 4;
+
+            // Keep 4 or 5 options automatically (drop blank 5th optionE)
+            const cleanedOpts = opts.map(o => String(o || '').trim());
+            while (cleanedOpts.length > 4 && cleanedOpts[cleanedOpts.length - 1] === '') {
+                cleanedOpts.pop();
+            }
+            if (correctIdx >= cleanedOpts.length) correctIdx = 0;
 
             return {
                 id: Date.now() + Math.floor(Math.random() * 100000),
@@ -2777,7 +2838,7 @@
                 marksPos: isTech ? 2.2 : 0.5,
                 marksNeg: isTech ? 0.55 : 0.125,
                 question: String(qText || '').trim(),
-                options: opts.map(o => String(o || '').trim()),
+                options: cleanedOpts,
                 correct: correctIdx,
                 explanation: String(explanation || 'Official solution verified.').trim(),
                 image: String(imageRaw || '').trim()
@@ -2811,9 +2872,10 @@
                     optionB: "Ampere",
                     optionC: "Watt",
                     optionD: "Kilogram",
+                    optionE: "Ohm",
                     correct: "D",
-                    explanation: "Volt, Ampere, and Watt are electrical units; Kilogram is a unit of mass.",
-                    image: ""
+                    explanation: "Volt, Ampere, Watt, and Ohm are electrical units; Kilogram is a unit of mass.",
+                    image: "images/q2.png"
                 }
             ];
             const ws = XLSX.utils.json_to_sheet(sampleRows);
@@ -2838,7 +2900,7 @@
                         .map(r => normalizeQuestionRecord(
                             r.section || r.Section || "Technical",
                             r.question || r.Question,
-                            [r.optionA || r.OptionA || "", r.optionB || r.OptionB || "", r.optionC || r.OptionC || "", r.optionD || r.OptionD || ""],
+                            [r.optionA || r.OptionA || "", r.optionB || r.OptionB || "", r.optionC || r.OptionC || "", r.optionD || r.OptionD || "", r.optionE || r.OptionE || ""],
                             r.correct ?? r.Correct ?? "A",
                             r.explanation || r.Explanation || "",
                             r.image || r.Image || r.diagram || r.Diagram || r.imageUrl || ""
@@ -2850,7 +2912,7 @@
                             <td class="py-2 px-3 font-semibold">${q.section}</td>
                             <td class="py-2 px-3 font-mono text-[11px]"><span class="text-emerald-700">+${q.marksPos}</span> / <span class="text-rose-600">-${q.marksNeg}</span></td>
                             <td class="py-2 px-3">${q.question}</td>
-                            <td class="py-2 px-3 font-bold text-brand-700">${['A','B','C','D'][q.correct]}</td>
+                            <td class="py-2 px-3 font-bold text-brand-700">${['A','B','C','D','E'][q.correct] || 'A'} <span class="text-[10px] text-slate-400 font-normal">(${q.options.length} opts)</span>${q.image ? ' <span class="text-[10px] text-emerald-600 font-bold" title="Has image">🖼</span>' : ''}</td>
                         </tr>
                     `).join('');
                     document.getElementById('excel-preview-section').classList.toggle('hidden', parsedExcelQuestions.length === 0);
@@ -2872,8 +2934,9 @@
             const seriesId = 'series_' + Date.now();
             const seriesTitle = seriesTitleInput || `${examName} Excel Test #${customSeriesDB.length + 1}`;
 
-            const tagged = parsedExcelQuestions.map(q => ({
+            const tagged = parsedExcelQuestions.map((q, idx) => ({
                 ...q,
+                image: resolveUploadedQuestionImage(q.image, idx),
                 examId: targetExamId,
                 examName: examName,
                 seriesId: createSeries ? seriesId : null,
@@ -2884,13 +2947,15 @@
             persistQuestionBank();
 
             if (createSeries) {
+                const isFreeTest = !!document.getElementById('excel-is-free')?.checked;
                 customSeriesDB.unshift({
                     id: seriesId,
                     examId: targetExamId,
                     examName: examName,
                     title: seriesTitle,
                     questionCount: tagged.length,
-                    createdAt: new Date().toLocaleDateString('en-IN')
+                    createdAt: new Date().toLocaleDateString('en-IN'),
+                    isFree: isFreeTest
                 });
                 persistCustomSeries();
             }
@@ -2900,6 +2965,7 @@
             document.getElementById('excel-preview-section').classList.add('hidden');
             document.getElementById('excel-file-input').value = '';
             if (document.getElementById('excel-series-title')) document.getElementById('excel-series-title').value = '';
+            if (document.getElementById('excel-is-free')) document.getElementById('excel-is-free').checked = false;
             renderQuestionBankList();
             renderExcelUploadedList();
             renderPublicExams();
@@ -2918,7 +2984,11 @@
                             <div class="text-xs text-slate-500">Exam: <strong class="text-brand-700">${s.examName}</strong> • ${s.questionCount} Questions • Added ${s.createdAt}</div>
                         </div>
                         <div class="flex items-center gap-2 shrink-0">
+                            <button onclick="toggleSeriesFree('${s.id}')" class="px-2.5 py-1 rounded-full text-[10px] font-bold border transition-colors ${s.isFree ? 'bg-emerald-100 text-emerald-800 border-emerald-300 hover:bg-amber-50 hover:text-amber-800 hover:border-amber-200' : 'bg-amber-100 text-amber-800 border-amber-300 hover:bg-emerald-50 hover:text-emerald-800 hover:border-amber-200'}" title="Toggle Free (Open to All) vs PRO">
+                                <i class="fa-solid ${s.isFree ? 'fa-lock-open' : 'fa-lock'} mr-1"></i>${s.isFree ? 'FREE (All)' : 'PRO'}
+                            </button>
                             <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">LIVE on Front Page</span>
+                            <button onclick="viewExcelSeriesSheet('${s.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold"><i class="fa-solid fa-table mr-1"></i> View Excel</button>
                             <button onclick="openAdminPreviewSeries('${s.id}')" class="px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold">Check / Preview Test</button>
                             <button onclick="deleteCustomSeries('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-bold" title="Remove Test Series"><i class="fa-solid fa-trash-can"></i></button>
                         </div>
@@ -3967,6 +4037,16 @@
         // ---- Question Bank Test Series Builder & Live Sync ----
         let builderSelectedIds = new Set();
 
+        function toggleSeriesFree(seriesId) {
+            const s = customSeriesDB.find(item => item.id === seriesId);
+            if (!s) return;
+            s.isFree = !s.isFree;
+            persistCustomSeries();
+            renderExcelUploadedList();
+            renderPublicExams();
+            showToast(`"${s.title}" is now ${s.isFree ? 'FREE (Open to All students)' : 'PRO (Paid access required)'}.`);
+        }
+
         function deleteCustomSeries(seriesId) {
             customSeriesDB = customSeriesDB.filter(s => s.id !== seriesId);
             persistCustomSeries();
@@ -4901,6 +4981,99 @@
             document.getElementById('cbt-modal').classList.remove('hidden');
             document.body.classList.add('overflow-hidden');
             resBody.scrollTop = 0;
+        }
+
+
+        let uploadedImagesMap = {};
+        function handleExcelImagesPick(event) {
+            const files = Array.from(event.target.files || []);
+            if (!files.length) return;
+            let loaded = 0;
+            uploadedImagesMap = {};
+            files.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const dataUrl = e.target.result;
+                    const baseName = file.name.toLowerCase();
+                    const stem = baseName.replace(/\.[^.]+$/, '');
+                    uploadedImagesMap[baseName] = dataUrl;
+                    uploadedImagesMap['images/' + baseName] = dataUrl;
+                    uploadedImagesMap[stem] = dataUrl;
+                    loaded++;
+                    const sumEl = document.getElementById('excel-images-summary');
+                    if (sumEl) {
+                        sumEl.textContent = `${loaded} of ${files.length} image(s) ready to auto-match on import.`;
+                    }
+                };
+                reader.readAsDataURL(file);
+            });
+            showToast(`Attached ${files.length} image(s) for Excel import.`);
+        }
+        function resolveUploadedQuestionImage(rawImg, qIndex) {
+            const clean = String(rawImg || '').trim();
+            if (clean) {
+                const low = clean.toLowerCase();
+                if (uploadedImagesMap[low]) return uploadedImagesMap[low];
+                const base = low.split('/').pop();
+                if (uploadedImagesMap[base]) return uploadedImagesMap[base];
+                return clean;
+            }
+            const qNum = String(qIndex + 1);
+            if (uploadedImagesMap[qNum]) return uploadedImagesMap[qNum];
+            return '';
+        }
+        function updateSeriesQuestionImage(qId, seriesId, event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const q = questionBank.find(item => item.id === qId);
+                if (!q) return;
+                q.image = e.target.result;
+                persistQuestionBank();
+                viewExcelSeriesSheet(seriesId);
+                showToast('Question diagram updated!');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function viewExcelSeriesSheet(seriesId) {
+            const sObj = customSeriesDB.find(s => s.id === seriesId);
+            const qs = questionBank.filter(q => q.seriesId === seriesId);
+            const titleEl = document.getElementById('excel-viewer-title');
+            const subEl = document.getElementById('excel-viewer-sub');
+            const bodyEl = document.getElementById('excel-viewer-body');
+            if (!bodyEl) return;
+            if (titleEl) titleEl.textContent = sObj ? `Excel Sheet: ${sObj.title}` : 'Excel Sheet Preview';
+            if (subEl) subEl.textContent = `${qs.length} questions • ${sObj ? sObj.examName : ''}`;
+            const letters = ['A', 'B', 'C', 'D', 'E'];
+            bodyEl.innerHTML = qs.length ? qs.map((q, i) => `
+                <tr class="hover:bg-slate-50 align-top">
+                    <td class="py-2 px-2.5 font-mono text-slate-500">${i + 1}</td>
+                    <td class="py-2 px-2.5 font-semibold text-indigo-700">${q.section}</td>
+                    <td class="py-2 px-2.5 text-slate-900 min-w-[200px]">${q.question}</td>
+                    <td class="py-2 px-2.5">${q.options[0] || ''}</td>
+                    <td class="py-2 px-2.5">${q.options[1] || ''}</td>
+                    <td class="py-2 px-2.5">${q.options[2] || ''}</td>
+                    <td class="py-2 px-2.5">${q.options[3] || ''}</td>
+                    <td class="py-2 px-2.5 text-slate-500">${q.options[4] || '-'}</td>
+                    <td class="py-2 px-2.5 font-bold text-emerald-700">${letters[q.correct] || 'A'}</td>
+                    <td class="py-2 px-2.5">
+                        <div class="flex items-center gap-1.5">
+                            ${q.image ? `<img src="${q.image}" onerror="this.style.display='none'" class="h-10 w-auto rounded border border-slate-200 bg-white shrink-0">` : ''}
+                            <label class="px-2 py-1 rounded bg-slate-100 hover:bg-brand-50 text-brand-700 border border-slate-200 text-[10px] font-bold cursor-pointer shrink-0">
+                                ${q.image ? 'Change' : '+ Img'}
+                                <input type="file" accept="image/*" onchange="updateSeriesQuestionImage(${q.id}, '${seriesId}', event)" class="hidden">
+                            </label>
+                        </div>
+                    </td>
+                    <td class="py-2 px-2.5 text-slate-600 min-w-[160px]">${q.explanation || ''}</td>
+                </tr>
+            `).join('') : `<tr><td colspan="11" class="py-8 text-center text-slate-400">No questions found for this Excel sheet.</td></tr>`;
+            document.getElementById('excel-viewer-modal').classList.remove('hidden');
+        }
+        function closeExcelViewerModal() {
+            document.getElementById('excel-viewer-modal').classList.add('hidden');
         }
 
         // Initial Render
