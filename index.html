@@ -5183,15 +5183,15 @@
         updateQBankCounts();
         renderAdminTable();
         renderQuestionBankList();
-        resumeActiveCBTSessionIfAny();
-    </script>
+       ResumeActiveCBTSessionIfAny();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-  const SUPABASE_URL = "https://xedovdryynndkvitrsyn.supabase.co/rest/v1/";
+  const SUPABASE_URL = "https://xedovdryynndkvitrsyn.supabase.co";
   const SUPABASE_KEY = "sb_publishable_nrJXqJnoaqGDu-rn2iB2gQ_gXc3k-pA";
   if (window.supabase && !SUPABASE_URL.startsWith("YOUR_")) {
     window.sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   }
 </script>
-    </body>
+</body> 
 </html>
