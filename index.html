@@ -5308,6 +5308,9 @@
     alert(error ? error.message : "OTP पाठवला आहे!");
   }
 </script>
-
+    <div id="emailOtpBox">
+  <input id="otpEmail" type="email" placeholder="ईमेल टाका">
+  <button type="button" onclick="sendOtp(document.getElementById('otpEmail').value)">OTP पाठवा</button>
+    </div>    
 </body>
 </html>
