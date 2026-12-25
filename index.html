@@ -2376,6 +2376,7 @@
                 };
                 studentsDB.unshift(currentStudent);
                 persistStudents();
+                syncStudentToSupabase(currentStudent);
                 showToast(`Registered +91 ${phone} successfully!`);
             }
 
@@ -2563,6 +2564,9 @@
             else studentsDB.unshift(currentStudent);
             try { localStorage.setItem(CURRENT_STUDENT_KEY, currentStudent.phone); } catch (e) {}
             persistStudents();
+            const latestPay = currentStudent.purchaseHistory?.[0];
+            syncStudentToSupabase(currentStudent);
+            if (latestPay) syncPurchaseToSupabase(currentStudent.phone, latestPay);
             closeCheckoutModal();
             updateAuthUI();
             renderAdminTable();
@@ -3867,6 +3871,18 @@
                     if (idx >= 0) studentsDB[idx] = currentStudent;
                     persistStudents();
                     renderAdminTable();
+                    syncStudentToSupabase(currentStudent);
+                    syncAttemptAndRankLockToSupabase({
+                        phone: currentStudent.phone,
+                        student_name: currentStudent.name,
+                        exam_id: activeExamId,
+                        mode: currentTestMode,
+                        test_title: document.getElementById('cbt-test-title')?.textContent || 'Mock Test',
+                        score: roundedScore,
+                        max_score: roundedMax,
+                        accuracy: accuracyPct,
+                        time_sec: totalSpentSec
+                    });
                 }
 
 
@@ -5183,15 +5199,97 @@
         updateQBankCounts();
         renderAdminTable();
         renderQuestionBankList();
-       ResumeActiveCBTSessionIfAny();
-</script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-  const SUPABASE_URL = "https://xedovdryynndkvitrsyn.supabase.co";
-  const SUPABASE_KEY = "sb_publishable_nrJXqJnoaqGDu-rn2iB2gQ_gXc3k-pA";
-  if (window.supabase && !SUPABASE_URL.startsWith("YOUR_")) {
-    window.sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  }
-</script>
-</body> 
+        resumeActiveCBTSessionIfAny();
+    </script>
+    <!-- ==================== SUPABASE v2 INTEGRATION ==================== -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        const SUPABASE_URL = "https://xedovdryynndkvitrsyn.supabase.co";
+        const SUPABASE_KEY = "sb_publishable_nrJXqJnoaqGDu-rn2iB2gQ_gXc3k-pA";
+
+        window.sb = (window.supabase && !SUPABASE_URL.startsWith("YOUR_"))
+            ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+            : null;
+
+        async function syncStudentToSupabase(student) {
+            if (!window.sb || !student || !student.phone) return;
+            try {
+                const { error } = await window.sb.from("students").upsert({
+                    phone: String(student.phone),
+                    name: student.name || "Student",
+                    plan: student.plan || "Free Trial",
+                    unlocked_exams: student.unlockedExams || [],
+                    locked_exams: student.lockedExams || [],
+                    amount_paid: Number(student.amountPaid || 0),
+                    latest_score: student.latestScore ?? null,
+                    max_score: student.maxScore ?? null,
+                    updated_at: new Date().toISOString()
+                }, { onConflict: "phone" });
+                if (error) console.warn("Supabase student sync error:", error.message);
+            } catch (e) {
+                console.warn("Supabase student sync failed:", e);
+            }
+        }
+
+        async function syncPurchaseToSupabase(phone, purchase) {
+            if (!window.sb || !phone || !purchase) return;
+            try {
+                const { error } = await window.sb.from("purchases").insert({
+                    phone: String(phone),
+                    exam_id: String(purchase.examId || "all_exams"),
+                    pack_title: purchase.packTitle || "Test Series Pack",
+                    amount: Number(purchase.amount || 0),
+                    status: "paid"
+                });
+                if (error) console.warn("Supabase purchase sync error:", error.message);
+            } catch (e) {
+                console.warn("Supabase purchase sync failed:", e);
+            }
+        }
+
+        async function syncAttemptAndRankLockToSupabase(attempt) {
+            if (!window.sb || !attempt || !attempt.phone) return;
+            try {
+                const phone = String(attempt.phone);
+                const examId = String(attempt.exam_id || "mahatransco");
+                const mode = String(attempt.mode || "starter");
+
+                const { error: attErr } = await window.sb.from("attempts").insert({
+                    phone,
+                    exam_id: examId,
+                    mode,
+                    test_title: attempt.test_title || "Mock Test",
+                    score: Number(attempt.score || 0),
+                    max_score: Number(attempt.max_score || 0),
+                    accuracy: Number(attempt.accuracy || 0),
+                    time_sec: Number(attempt.time_sec || 0)
+                });
+                if (attErr) console.warn("Supabase attempt insert error:", attErr.message);
+
+                const lbKey = mode === "daily_quiz" ? "daily_quiz" : `mock__${examId}__${mode}`;
+                const { data: existingLock } = await window.sb
+                    .from("leaderboard_locks")
+                    .select("lb_key")
+                    .eq("lb_key", lbKey)
+                    .eq("student_key", phone)
+                    .maybeSingle();
+
+                if (!existingLock) {
+                    const { error: lockErr } = await window.sb.from("leaderboard_locks").insert({
+                        lb_key: lbKey,
+                        student_key: phone,
+                        student_name: attempt.student_name || "Student",
+                        score: Number(attempt.score || 0),
+                        max_score: Number(attempt.max_score || 0),
+                        accuracy: Number(attempt.accuracy || 0),
+                        time_sec: Number(attempt.time_sec || 0)
+                    });
+                    if (lockErr) console.warn("Supabase rank lock error:", lockErr.message);
+                }
+            } catch (e) {
+                console.warn("Supabase attempt/lock sync failed:", e);
+            }
+        }
+    </script>
+</body>
 </html>
