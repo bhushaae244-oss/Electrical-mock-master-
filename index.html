@@ -5291,5 +5291,22 @@
             }
         }
     </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const sb = supabase.createClient(
+    "xedovdryynndkvitrsyn",
+    "sb_publishable_nrJXqJnoaqGDu-rn2iB2gQ_gXc3k-pA"
+  );
+
+  async function sendOtp(email) {
+    const { error } = await sb.auth.signInWithOtp({
+      email,
+      options: { emailRedirectTo: "https://sparkerx.in" }
+    });
+    alert(error ? error.message : "OTP पाठवला आहे!");
+  }
+</script>
+
 </body>
 </html>
