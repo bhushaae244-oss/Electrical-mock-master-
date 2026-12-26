@@ -5308,9 +5308,30 @@
     alert(error ? error.message : "OTP पाठवला आहे!");
   }
 </script>
-    <div id="emailOtpBox">
-  <input id="otpEmail" type="email" placeholder="ईमेल टाका">
-  <button type="button" onclick="sendOtp(document.getElementById('otpEmail').value)">OTP पाठवा</button>
-    </div>    
+    <div id="emailOtpBox" style="max-width: 360px; margin: 12px auto; padding: 14px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); font-family: sans-serif;">
+  <div style="display: flex; gap: 6px; margin-bottom: 10px;">
+    <button type="button" onclick="switchAuthMode('phone')" style="flex: 1; padding: 7px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; font-size: 13px; font-weight: 600; cursor: pointer;">मोबाईल OTP</button>
+    <button type="button" onclick="switchAuthMode('email')" style="flex: 1; padding: 7px; border-radius: 8px; border: 1px solid #2563eb; background: #eff6ff; color: #1d4ed8; font-size: 13px; font-weight: 600; cursor: pointer;">ईमेल OTP</button>
+  </div>
+  <div id="emailOtpPanel">
+    <input id="otpEmail" type="email" placeholder="तुमचा ईमेल टाका" style="width: 100%; padding: 10px 12px; margin-bottom: 8px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box; font-size: 14px; outline: none;">
+    <button type="button" onclick="sendOtp(document.getElementById('otpEmail').value)" style="width: 100%; padding: 10px; background: #2563eb; color: #ffffff; border: none; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer;">ईमेलवर OTP पाठवा</button>
+  </div>
+</div>
+
+<script>
+  function switchAuthMode(mode) {
+    const emailPanel = document.getElementById("emailOtpPanel");
+    if (emailPanel) {
+      emailPanel.style.display = mode === "email" ? "block" : "none";
+    }
+    const phoneInput = document.querySelector('input[type="tel"], #phone, #mobile, [name*="phone"]');
+    if (phoneInput) {
+      const box = phoneInput.closest("form, .login-box, .auth-box, div") || phoneInput;
+      box.style.display = mode === "phone" ? "block" : "none";
+    }
+  }
+</script>
+
 </body>
 </html>
