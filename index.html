@@ -5633,6 +5633,28 @@ window.togglePassVisibility = function (inputId, btn) {
     setMsg("Mobile वर OTP पाठवला आहे.");
   }
 };
+window.verifyForgotOtp = async function () {
+  const token = (document.getElementById("forgotOtp")?.value || "").trim();
+  const channel = document.getElementById("resetChannel")?.value || "email";
+  const raw = (document.getElementById("resetTarget")?.value || "").trim();
+  const msg = document.getElementById("forgot-msg");
+  const setMsg = (t) => { if (msg) msg.textContent = t; };
+  const sb = window.sb || window.supabaseClient;
+
+  if (!token) return setMsg("OTP टाका.");
+  if (!sb?.auth) return setMsg("Supabase auth उपलब्ध नाही.");
+
+  const payload = channel === "email"
+    ? { email: raw, token, type: "email" }
+    : { phone: raw.startsWith("+") ? raw : "+91" + raw.replace(/\D/g, ""), token, type: "sms" };
+
+  const { error } = await sb.auth.verifyOtp(payload);
+  if (error) return setMsg(error.message);
+
+  const wrap = document.getElementById("newPassWrap");
+  if (wrap) wrap.style.display = "block";
+  setMsg("OTP verified. नवा password टाका.");
+};
 
 </script>
 <div id="forgotModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.75);align-items:center;justify-content:center;padding:16px;">
