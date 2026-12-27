@@ -5426,6 +5426,22 @@ window.openForgotModal = function () {
   modal.classList.remove("hidden");
   switchAuthTab("login");
   const err = document.getElementById("login-err");
+    document.addEventListener("click", function (e) {
+  const btn = e.target.closest("#forgot-btn, [onclick*='openForgotModal']");
+  if (!btn) return;
+  e.preventDefault();
+  e.stopPropagation();
+  const modal = document.getElementById("auth-modal");
+  if (!modal) return;
+  modal.classList.remove("hidden");
+  if (typeof switchAuthTab === "function") switchAuthTab("login");
+  const err = document.getElementById("login-err");
+  if (err) {
+    err.textContent = "Email किंवा Mobile OTP ने password reset साठी खालील पर्याय वापरा.";
+    err.classList.remove("hidden");
+  }
+}, true);
+
   if (err) {
     err.textContent = "Email किंवा Mobile OTP ने password reset साठी खालील पर्याय वापरा.";
     err.classList.remove("hidden");
