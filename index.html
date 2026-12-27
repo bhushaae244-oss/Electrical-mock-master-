@@ -5655,6 +5655,23 @@ window.verifyForgotOtp = async function () {
   if (wrap) wrap.style.display = "block";
   setMsg("OTP verified. नवा password टाका.");
 };
+window.saveForgotPassword = async function () {
+  const newPass = (document.getElementById("newPass")?.value || "").trim();
+  const msg = document.getElementById("forgot-msg");
+  const setMsg = (t) => { if (msg) msg.textContent = t; };
+  const sb = window.sb || window.supabaseClient;
+
+  if (newPass.length < 6) return setMsg("Password किमान 6 अक्षरांचा हवा.");
+  if (!sb?.auth) return setMsg("Supabase auth उपलब्ध नाही.");
+
+  const { error } = await sb.auth.updateUser({ password: newPass });
+  if (error) return setMsg(error.message);
+
+  setMsg("Password यशस्वीरित्या बदलला आहे.");
+  setTimeout(() => {
+    closeForgotModal();
+  }, 800);
+};
 
 </script>
 <div id="forgotModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.75);align-items:center;justify-content:center;padding:16px;">
