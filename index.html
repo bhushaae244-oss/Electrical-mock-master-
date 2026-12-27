@@ -5343,6 +5343,150 @@
     ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
     : null;
 </script>
+<script>
+    let suGeneratedOTP = "";
+    let suTempUser = null;
+
+    function switchAuthTab(tab) {
+        const isLogin = tab === 'login';
+        document.getElementById('auth-panel-login')?.classList.toggle('hidden', !isLogin);
+        document.getElementById('auth-panel-signup')?.classList.toggle('hidden', isLogin);
+
+        const lBtn = document.getElementById('auth-tab-login');
+        const sBtn = document.getElementById('auth-tab-signup');
+        if (lBtn) lBtn.className = isLogin ? 'py-2 rounded-lg bg-white text-brand-700 shadow-sm' : 'py-2 rounded-lg text-slate-600 hover:text-slate-900';
+        if (sBtn) sBtn.className = !isLogin ? 'py-2 rounded-lg bg-white text-brand-700 shadow-sm' : 'py-2 rounded-lg text-slate-600 hover:text-slate-900';
+    }
+
+    function openAuthModal() {
+        switchAuthTab('login');
+        document.getElementById('su-step-1')?.classList.remove('hidden');
+        document.getElementById('su-step-2')?.classList.add('hidden');
+        document.getElementById('su-step-3')?.classList.add('hidden');
+        ['login-err', 'su-err-1', 'su-err-2', 'su-err-3'].forEach(id => {
+            document.getElementById(id)?.classList.add('hidden');
+        });
+        document.getElementById('auth-modal')?.classList.remove('hidden');
+    }
+
+    function closeAuthModal() {
+        document.getElementById('auth-modal')?.classList.add('hidden');
+    }
+
+    function backToSignUpStep1() {
+        document.getElementById('su-step-2')?.classList.add('hidden');
+        document.getElementById('su-step-1')?.classList.remove('hidden');
+    }
+
+    function handleDirectLogin() {
+        const uid = (document.getElementById('login-userid')?.value || '').trim().replace(/^\+91\s*/, '').toLowerCase();
+        const pass = (document.getElementById('login-password')?.value || '').trim();
+        const err = document.getElementById('login-err');
+        const showErr = (m) => { if (err) { err.textContent = m; err.classList.remove('hidden'); } };
+
+        if (!uid || !pass) return showErr('User ID आणि Password दोन्ही टाका.');
+        const student = studentsDB.find(s =>
+            String(s.phone || '').toLowerCase() === uid ||
+            String(s.email || '').toLowerCase() === uid
+        );
+        if (!student) return showErr('Account सापडला नाही. आधी Sign Up (New) करा.');
+        if (student.password !== pass) return showErr('Password चुकीचा आहे.');
+
+        err?.classList.add('hidden');
+        currentStudent = student;
+        try { localStorage.setItem(CURRENT_STUDENT_KEY, student.phone); } catch (e) {}
+        closeAuthModal();
+        updateAuthUI();
+        showToast(`Welcome back, ${student.name}!`);
+    }
+
+    async function handleSignUpSendOTP() {
+        const name = (document.getElementById('su-name')?.value || '').trim();
+        const phone = (document.getElementById('su-phone')?.value || '').trim();
+        const email = (document.getElementById('su-email')?.value || '').trim().toLowerCase();
+        const err = document.getElementById('su-err-1');
+        const showErr = (m) => { if (err) { err.textContent = m; err.classList.remove('hidden'); } };
+
+        if (!name) return showErr('तुमचं नाव टाका.');
+        if (!/^[6-9]\d{9}$/.test(phone)) return showErr('वैध 10-अंकी मोबाइल नंबर टाका.');
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showErr('वैध Email ID टाका.');
+
+        const exists = studentsDB.find(s => s.phone === phone || String(s.email || '').toLowerCase() === email);
+        if (exists && exists.password) return showErr('हा Mobile किंवा Email आधीच नोंदणीकृत आहे. Login tab वापरा.');
+
+        err?.classList.add('hidden');
+        suTempUser = { name, phone, email };
+        suGeneratedOTP = String(Math.floor(100000 + Math.random() * 900000));
+
+        if (window.sb && window.sb.auth) {
+            try {
+                await window.sb.auth.signInWithOtp({ email, options: { emailRedirectTo: window.location.origin } });
+            } catch (e) { console.warn('Supabase OTP note:', e); }
+        }
+
+        document.getElementById('su-otp-display').textContent = suGeneratedOTP;
+        document.getElementById('su-otp-input').value = '';
+        document.getElementById('su-step-1').classList.add('hidden');
+        document.getElementById('su-step-2').classList.remove('hidden');
+        showToast(`OTP पाठवला: ${suGeneratedOTP}`);
+    }
+
+    function handleSignUpVerifyOTP() {
+        const entered = (document.getElementById('su-otp-input')?.value || '').trim();
+        const err = document.getElementById('su-err-2');
+        if (entered !== suGeneratedOTP) {
+            if (err) { err.textContent = `Invalid OTP. Enter ${suGeneratedOTP}`; err.classList.remove('hidden'); }
+            return;
+        }
+        err?.classList.add('hidden');
+        document.getElementById('su-userid-preview').textContent = `${suTempUser.phone} / ${suTempUser.email}`;
+        document.getElementById('su-step-2').classList.add('hidden');
+        document.getElementById('su-step-3').classList.remove('hidden');
+    }
+
+    function handleSignUpSavePassword() {
+        const p1 = (document.getElementById('su-pass-1')?.value || '').trim();
+        const p2 = (document.getElementById('su-pass-2')?.value || '').trim();
+        const err = document.getElementById('su-err-3');
+        const showErr = (m) => { if (err) { err.textContent = m; err.classList.remove('hidden'); } };
+
+        if (p1.length < 6) return showErr('Password किमान 6 अक्षरांचा असावा.');
+        if (p1 !== p2) return showErr('दोन्ही Password सारखे नाहीत.');
+        err?.classList.add('hidden');
+
+        const now = new Date();
+        const stamp = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+
+        const student = {
+            phone: suTempUser.phone,
+            email: suTempUser.email,
+            name: suTempUser.name,
+            password: p1,
+            registeredAt: stamp,
+            plan: "Free Trial",
+            unlockedExams: [],
+            lockedExams: [],
+            purchaseHistory: [],
+            purchasedSeries: "Free Starter",
+            amountPaid: 0,
+            latestScore: null,
+            maxScore: 13.5
+        };
+
+        const idx = studentsDB.findIndex(s => s.phone === student.phone);
+        if (idx >= 0) studentsDB[idx] = student;
+        else studentsDB.unshift(student);
+
+        currentStudent = student;
+        persistStudents();
+        try { localStorage.setItem(CURRENT_STUDENT_KEY, student.phone); } catch (e) {}
+        if (typeof syncStudentToSupabase === 'function') syncStudentToSupabase(student);
+
+        closeAuthModal();
+        updateAuthUI();
+        showToast('Account तयार झालं! पुढच्या वेळी थेट Login करा.');
+    }
+</script>
 
 </body>
 </html>
