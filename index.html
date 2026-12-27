@@ -5420,12 +5420,18 @@
     function closeAuthModal() {
         document.getElementById("auth-modal")?.classList.add("hidden");
     }
-function openForgotModal() {
-  const modal = document.getElementById("forgotModal") || document.getElementById("auth-modal");
+window.openForgotModal = function () {
+  const modal = document.getElementById("auth-modal");
   if (!modal) return;
   modal.classList.remove("hidden");
-  modal.style.display = "flex";
-}
+  switchAuthTab("login");
+  const err = document.getElementById("login-err");
+  if (err) {
+    err.textContent = "Email किंवा Mobile OTP ने password reset साठी खालील पर्याय वापरा.";
+    err.classList.remove("hidden");
+  }
+};
+
 
     function backToSignUpStep1() {
         document.getElementById("su-step-2")?.classList.add("hidden");
