@@ -5420,6 +5420,12 @@
     function closeAuthModal() {
         document.getElementById("auth-modal")?.classList.add("hidden");
     }
+function openForgotModal() {
+  const modal = document.getElementById("forgotModal") || document.getElementById("auth-modal");
+  if (!modal) return;
+  modal.classList.remove("hidden");
+  modal.style.display = "flex";
+}
 
     function backToSignUpStep1() {
         document.getElementById("su-step-2")?.classList.add("hidden");
