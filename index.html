@@ -5359,125 +5359,172 @@
     : null;
 </script>
 <script>
+(function () {
     let suGeneratedOTP = "";
     let suTempUser = null;
+    let suMode = "phone";
+
+    function setErr(id, msg) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = msg || "";
+        el.classList.toggle("hidden", !msg);
+    }
+
+    function setSignUpMode(mode) {
+        suMode = mode === "email" ? "email" : "phone";
+        const isPhone = suMode === "phone";
+
+        document.getElementById("su-wrap-phone")?.classList.toggle("hidden", !isPhone);
+        document.getElementById("su-wrap-email")?.classList.toggle("hidden", isPhone);
+
+        const pBtn = document.getElementById("su-mode-phone");
+        const eBtn = document.getElementById("su-mode-email");
+        if (pBtn) pBtn.className = isPhone ? "py-1.5 rounded-lg bg-white text-brand-700 shadow-sm" : "py-1.5 rounded-lg text-slate-600";
+        if (eBtn) eBtn.className = !isPhone ? "py-1.5 rounded-lg bg-white text-brand-700 shadow-sm" : "py-1.5 rounded-lg text-slate-600";
+
+        setErr("su-err-1", "");
+    }
 
     function switchAuthTab(tab) {
-        const isLogin = tab === 'login';
-        document.getElementById('auth-panel-login')?.classList.toggle('hidden', !isLogin);
-        document.getElementById('auth-panel-signup')?.classList.toggle('hidden', isLogin);
+        const isLogin = tab !== "signup";
+        document.getElementById("auth-panel-login")?.classList.toggle("hidden", !isLogin);
+        document.getElementById("auth-panel-signup")?.classList.toggle("hidden", isLogin);
 
-        const lBtn = document.getElementById('auth-tab-login');
-        const sBtn = document.getElementById('auth-tab-signup');
-        if (lBtn) lBtn.className = isLogin ? 'py-2 rounded-lg bg-white text-brand-700 shadow-sm' : 'py-2 rounded-lg text-slate-600 hover:text-slate-900';
-        if (sBtn) sBtn.className = !isLogin ? 'py-2 rounded-lg bg-white text-brand-700 shadow-sm' : 'py-2 rounded-lg text-slate-600 hover:text-slate-900';
+        const title = document.getElementById("auth-modal-title");
+        const sub = document.getElementById("auth-modal-sub");
+        if (title) title.textContent = isLogin ? "Student Login" : "Student Sign Up";
+        if (sub) {
+            sub.textContent = isLogin
+                ? "Sign in with your Mobile or Email and Password"
+                : "Verify via Mobile (+91) or Email, then set password";
+        }
+        if (!isLogin) setSignUpMode(suMode);
     }
 
     function openAuthModal() {
-        switchAuthTab('login');
-        document.getElementById('su-step-1')?.classList.remove('hidden');
-        document.getElementById('su-step-2')?.classList.add('hidden');
-        document.getElementById('su-step-3')?.classList.add('hidden');
-        ['login-err', 'su-err-1', 'su-err-2', 'su-err-3'].forEach(id => {
-            document.getElementById(id)?.classList.add('hidden');
-        });
-        document.getElementById('auth-modal')?.classList.remove('hidden');
+        suMode = "phone";
+        switchAuthTab("login");
+        setSignUpMode("phone");
+        document.getElementById("su-step-1")?.classList.remove("hidden");
+        document.getElementById("su-step-2")?.classList.add("hidden");
+        document.getElementById("su-step-3")?.classList.add("hidden");
+        ["login-err", "su-err-1", "su-err-2", "su-err-3"].forEach(id => setErr(id, ""));
+        document.getElementById("auth-modal")?.classList.remove("hidden");
     }
 
     function closeAuthModal() {
-        document.getElementById('auth-modal')?.classList.add('hidden');
+        document.getElementById("auth-modal")?.classList.add("hidden");
     }
 
     function backToSignUpStep1() {
-        document.getElementById('su-step-2')?.classList.add('hidden');
-        document.getElementById('su-step-1')?.classList.remove('hidden');
+        document.getElementById("su-step-2")?.classList.add("hidden");
+        document.getElementById("su-step-1")?.classList.remove("hidden");
+        setErr("su-err-2", "");
     }
 
     function handleDirectLogin() {
-        const uid = (document.getElementById('login-userid')?.value || '').trim().replace(/^\+91\s*/, '').toLowerCase();
-        const pass = (document.getElementById('login-password')?.value || '').trim();
-        const err = document.getElementById('login-err');
-        const showErr = (m) => { if (err) { err.textContent = m; err.classList.remove('hidden'); } };
+        const uid = (document.getElementById("login-userid")?.value || "").trim().replace(/^\+91\s*/, "").toLowerCase();
+        const pass = (document.getElementById("login-password")?.value || "").trim();
+        if (!uid || !pass) return setErr("login-err", "Enter User ID and Password.");
 
-        if (!uid || !pass) return showErr('User ID आणि Password दोन्ही टाका.');
-        const student = studentsDB.find(s =>
-            String(s.phone || '').toLowerCase() === uid ||
-            String(s.email || '').toLowerCase() === uid
+        const db = typeof studentsDB !== "undefined" ? studentsDB : [];
+        const student = db.find(s =>
+            String(s.userId || "").toLowerCase() === uid ||
+            String(s.phone || "").toLowerCase() === uid ||
+            String(s.email || "").toLowerCase() === uid
         );
-        if (!student) return showErr('Account सापडला नाही. आधी Sign Up (New) करा.');
-        if (student.password !== pass) return showErr('Password चुकीचा आहे.');
+        if (!student) return setErr("login-err", "Account not found. Please sign up.");
+        if (student.password !== pass) return setErr("login-err", "Invalid password.");
 
-        err?.classList.add('hidden');
+        setErr("login-err", "");
         currentStudent = student;
-        try { localStorage.setItem(CURRENT_STUDENT_KEY, student.phone); } catch (e) {}
+        try { localStorage.setItem(CURRENT_STUDENT_KEY, student.phone); } catch (_) {}
         closeAuthModal();
-        updateAuthUI();
-        showToast(`Welcome back, ${student.name}!`);
+        if (typeof updateAuthUI === "function") updateAuthUI();
+        if (typeof showToast === "function") showToast("Signed in.");
     }
 
     async function handleSignUpSendOTP() {
-        const name = (document.getElementById('su-name')?.value || '').trim();
-        const phone = (document.getElementById('su-phone')?.value || '').trim();
-        const email = (document.getElementById('su-email')?.value || '').trim().toLowerCase();
-        const err = document.getElementById('su-err-1');
-        const showErr = (m) => { if (err) { err.textContent = m; err.classList.remove('hidden'); } };
+        const name = (document.getElementById("su-name")?.value || "").trim();
+        const phone = (document.getElementById("su-phone")?.value || "").trim().replace(/\D/g, "");
+        const email = (document.getElementById("su-email")?.value || "").trim().toLowerCase();
 
-        if (!name) return showErr('तुमचं नाव टाका.');
-        if (!/^[6-9]\d{9}$/.test(phone)) return showErr('वैध 10-अंकी मोबाइल नंबर टाका.');
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showErr('वैध Email ID टाका.');
+        if (!name) return setErr("su-err-1", "Enter your full name.");
 
-        const exists = studentsDB.find(s => s.phone === phone || String(s.email || '').toLowerCase() === email);
-        if (exists && exists.password) return showErr('हा Mobile किंवा Email आधीच नोंदणीकृत आहे. Login tab वापरा.');
+        let userId = "";
+        if (suMode === "phone") {
+            if (!/^[6-9]\d{9}$/.test(phone)) return setErr("su-err-1", "Enter a valid 10-digit mobile number.");
+            userId = phone;
+        } else {
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setErr("su-err-1", "Enter a valid email address.");
+            userId = email;
+        }
 
-        err?.classList.add('hidden');
-        suTempUser = { name, phone, email };
-        suGeneratedOTP = String(Math.floor(100000 + Math.random() * 900000));
+        const db = typeof studentsDB !== "undefined" ? studentsDB : [];
+        const exists = db.find(s =>
+            (suMode === "phone" && s.phone === phone) ||
+            (suMode === "email" && String(s.email || "").toLowerCase() === email)
+        );
+        if (exists && exists.password) return setErr("su-err-1", "Account already exists. Please log in.");
 
-        if (window.sb && window.sb.auth) {
+        setErr("su-err-1", "");
+        suTempUser = {
+            name,
+            mode: suMode,
+            userId,
+            phone: suMode === "phone" ? phone : "",
+            email: suMode === "email" ? email : ""
+        };
+
+        if (suMode === "email" && window.sb?.auth) {
             try {
-                await window.sb.auth.signInWithOtp({ email, options: { emailRedirectTo: window.location.origin } });
-            } catch (e) { console.warn('Supabase OTP note:', e); }
+                const { error } = await window.sb.auth.signInWithOtp({ email });
+                if (!error) {
+                    suGeneratedOTP = "";
+                    document.getElementById("su-otp-display").textContent = "CHECK MAIL";
+                    document.getElementById("su-otp-input").value = "";
+                    document.getElementById("su-step-1")?.classList.add("hidden");
+                    document.getElementById("su-step-2")?.classList.remove("hidden");
+                    if (typeof showToast === "function") showToast("OTP sent to your email.");
+                    return;
+                }
+            } catch (_) {}
         }
 
-        document.getElementById('su-otp-display').textContent = suGeneratedOTP;
-        document.getElementById('su-otp-input').value = '';
-        document.getElementById('su-step-1').classList.add('hidden');
-        document.getElementById('su-step-2').classList.remove('hidden');
-        showToast(`OTP पाठवला: ${suGeneratedOTP}`);
+        suGeneratedOTP = String(Math.floor(100000 + Math.random() * 900000));
+        document.getElementById("su-otp-display").textContent = suGeneratedOTP;
+        document.getElementById("su-otp-input").value = "";
+        document.getElementById("su-step-1")?.classList.add("hidden");
+        document.getElementById("su-step-2")?.classList.remove("hidden");
+        if (typeof showToast === "function") showToast("OTP: " + suGeneratedOTP);
     }
 
-
-    function handleSignUpVerifyOTP() {
-        const entered = (document.getElementById('su-otp-input')?.value || '').trim();
-        const err = document.getElementById('su-err-2');
-        if (entered !== suGeneratedOTP) {
-            if (err) { err.textContent = `Invalid OTP. Enter ${suGeneratedOTP}`; err.classList.remove('hidden'); }
-            return;
+    async function handleSignUpVerifyOTP() {
+        const entered = (document.getElementById("su-otp-input")?.value || "").trim();
+        if (suTempUser?.mode === "email" && !suGeneratedOTP && window.sb?.auth) {
+            const { error } = await window.sb.auth.verifyOtp({
+                email: suTempUser.email,
+                token: entered,
+                type: "email"
+            });
+            if (error) return setErr("su-err-2", "Invalid or expired OTP.");
+        } else if (entered !== suGeneratedOTP) {
+            return setErr("su-err-2", "Invalid OTP.");
         }
-        err?.classList.add('hidden');
-        document.getElementById('su-userid-preview').textContent = `${suTempUser.phone} / ${suTempUser.email}`;
-        document.getElementById('su-step-2').classList.add('hidden');
-        document.getElementById('su-step-3').classList.remove('hidden');
-    }
 
-    function handleSignUpSavePassword() {
-        const p1 = (document.getElementById('su-pass-1')?.value || '').trim();
-        const p2 = (document.getElementById('su-pass-2')?.value || '').trim();
-        const err = document.getElementById('su-err-3');
-        const showErr = (m) => { if (err) { err.textContent = m; err.classList.remove('hidden'); } };
-
-        if (p1.length < 6) return showErr('Password किमान 6 अक्षरांचा असावा.');
-        if (p1 !== p2) return showErr('दोन्ही Password सारखे नाहीत.');
-        err?.classList.add('hidden');
+        setErr("su-err-2", "");
 
         const now = new Date();
-        const stamp = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+        const stamp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
 
+        const studentKey = suTempUser.phone || ("em_" + suTempUser.email.replace(/[^a-z0-9]/g, "").slice(-10));
         const student = {
-            phone: suTempUser.phone,
+            phone: studentKey,
             email: suTempUser.email,
+            userId: suTempUser.userId,
             name: suTempUser.name,
-            password: p1,
+            password: "",
             registeredAt: stamp,
             plan: "Free Trial",
             unlockedExams: [],
@@ -5489,19 +5536,62 @@
             maxScore: 13.5
         };
 
-        const idx = studentsDB.findIndex(s => s.phone === student.phone);
-        if (idx >= 0) studentsDB[idx] = student;
+        const idx = studentsDB.findIndex(s => s.phone === student.phone || (student.email && s.email === student.email));
+        if (idx >= 0) studentsDB[idx] = { ...studentsDB[idx], ...student };
         else studentsDB.unshift(student);
 
-        currentStudent = student;
-        persistStudents();
-        try { localStorage.setItem(CURRENT_STUDENT_KEY, student.phone); } catch (e) {}
-        if (typeof syncStudentToSupabase === 'function') syncStudentToSupabase(student);
+        currentStudent = studentsDB.find(s => s.phone === student.phone) || student;
+        if (typeof persistStudents === "function") persistStudents();
+        try { localStorage.setItem(CURRENT_STUDENT_KEY, currentStudent.phone); } catch (_) {}
+        if (typeof updateAuthUI === "function") updateAuthUI();
+        if (typeof showToast === "function") showToast("Verified & logged in. Set your password.");
+
+        document.getElementById("su-userid-preview").textContent = suTempUser.userId;
+        document.getElementById("su-step-2")?.classList.add("hidden");
+        document.getElementById("su-step-3")?.classList.remove("hidden");
+    }
+
+    function handleSignUpSavePassword() {
+        const p1 = (document.getElementById("su-pass-1")?.value || "").trim();
+        const p2 = (document.getElementById("su-pass-2")?.value || "").trim();
+        if (p1.length < 6) return setErr("su-err-3", "Password must be at least 6 characters.");
+        if (p1 !== p2) return setErr("su-err-3", "Passwords do not match.");
+
+        setErr("su-err-3", "");
+        if (!currentStudent) return setErr("su-err-3", "Session expired. Please verify OTP again.");
+
+        currentStudent.password = p1;
+        const idx = studentsDB.findIndex(s => s.phone === currentStudent.phone);
+        if (idx >= 0) studentsDB[idx].password = p1;
+
+        if (typeof persistStudents === "function") persistStudents();
+        if (typeof syncStudentToSupabase === "function") syncStudentToSupabase(currentStudent);
 
         closeAuthModal();
-        updateAuthUI();
-        showToast('Account तयार झालं! पुढच्या वेळी थेट Login करा.');
+        if (typeof updateAuthUI === "function") updateAuthUI();
+        if (typeof showToast === "function") showToast("Password saved.");
     }
+
+    document.addEventListener("click", function (e) {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        if (btn.id === "su-mode-email") { e.preventDefault(); e.stopImmediatePropagation(); setSignUpMode("email"); }
+        if (btn.id === "su-mode-phone") { e.preventDefault(); e.stopImmediatePropagation(); setSignUpMode("phone"); }
+        if (btn.id === "auth-tab-signup") { e.preventDefault(); e.stopImmediatePropagation(); switchAuthTab("signup"); }
+        if (btn.id === "auth-tab-login") { e.preventDefault(); e.stopImmediatePropagation(); switchAuthTab("login"); }
+    }, true);
+
+    window.setSignUpMode = setSignUpMode;
+    window.switchAuthTab = switchAuthTab;
+    window.openAuthModal = openAuthModal;
+    window.closeAuthModal = closeAuthModal;
+    window.backToSignUpStep1 = backToSignUpStep1;
+    window.handleDirectLogin = handleDirectLogin;
+    window.handleSignUpSendOTP = handleSignUpSendOTP;
+    window.handleSignUpVerifyOTP = handleSignUpVerifyOTP;
+    window.handleSignUpSavePassword = handleSignUpSavePassword;
+})();
 </script>
+
 </body>
 </html>
