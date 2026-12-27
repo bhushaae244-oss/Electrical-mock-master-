@@ -5624,6 +5624,24 @@ window.openForgotModal = function () {
     window.handleSignUpSavePassword = handleSignUpSavePassword;
 })();
 </script>
+<div id="forgotModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.75);align-items:center;justify-content:center;padding:16px;">
+  <div style="background:#fff;width:100%;max-width:420px;border-radius:16px;padding:20px;position:relative;">
+    <button type="button" onclick="closeForgotModal()" style="position:absolute;top:12px;right:12px;">✕</button>
+    <h3 style="margin:0 0 12px;font-size:18px;font-weight:700;">Forgot Password</h3>
+    <select id="resetChannel" style="width:100%;padding:8px;margin-bottom:8px;">
+      <option value="email">Email OTP</option>
+      <option value="phone">Mobile OTP</option>
+    </select>
+    <input id="resetTarget" type="text" placeholder="Email किंवा +919876543210" style="width:100%;padding:8px;margin-bottom:8px;">
+    <button type="button" onclick="sendForgotOtp()" style="width:100%;padding:10px;margin-bottom:8px;">Send OTP</button>
+    <input id="forgotOtp" type="text" inputmode="numeric" maxlength="8" placeholder="OTP टाका" style="width:100%;padding:8px;margin-bottom:8px;">
+    <button type="button" onclick="verifyForgotOtp()" style="width:100%;padding:10px;margin-bottom:8px;">Verify OTP</button>
+    <div id="newPassWrap" style="display:none;">
+      <input id="newPass" type="password" placeholder="नवा Password" style="width:100%;padding:8px;margin-bottom:8px;">
+      <button type="button" onclick="saveForgotPassword()" style="width:100%;padding:10px;">Save New Password</button>
+    </div>
+  </div>
+</div>
 
 </body>
 </html>
