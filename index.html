@@ -423,43 +423,71 @@
     </div>
 
     <!-- ==================== +91 PHONE / OTP LOGIN & REGISTRATION MODAL ==================== -->
-    <div id="auth-modal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-200 relative">
-            <button onclick="closeAuthModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition-colors">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
+    
+<div id="auth-modal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-200 relative">
+        <button onclick="closeAuthModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition-colors">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
 
-            <div class="flex items-center gap-3 mb-5">
-                <div class="w-11 h-11 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center text-lg shrink-0">
-                    <i class="fa-solid fa-mobile-screen-button"></i>
-                </div>
-                <div>
-                    <h3 class="text-lg font-bold text-slate-900">Student Login / Register</h3>
-                    <p class="text-xs text-slate-500">Verify your +91 mobile number via OTP</p>
-                </div>
+        <div class="flex items-center gap-3 mb-5">
+            <div class="w-11 h-11 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center text-lg shrink-0">
+                <i class="fa-solid fa-shield-halved"></i>
             </div>
+            <div>
+                <h3 class="text-lg font-bold text-slate-900">Student Login / Register</h3>
+                <p class="text-xs text-slate-500">Password login किंवा Mobile (+91) / Email OTP</p>
+            </div>
+        </div>
 
-            <!-- Step 1: Name & Mobile Number -->
-            <div id="auth-step-1" class="space-y-4">
+        <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl mb-4 text-xs font-bold">
+            <button type="button" id="auth-tab-password" onclick="switchUnifiedAuthTab('password')" class="py-2 rounded-lg bg-white text-brand-700 shadow-sm">Password Login</button>
+            <button type="button" id="auth-tab-otp" onclick="switchUnifiedAuthTab('otp')" class="py-2 rounded-lg text-slate-600 hover:text-slate-900">OTP Register / Login</button>
+        </div>
+
+        <div id="auth-panel-password" class="space-y-3.5">
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Mobile (+91) किंवा Email ID</label>
+                <input type="text" id="auth-login-id" placeholder="9876543210 किंवा student@email.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-brand-500 outline-none text-sm">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+                <input type="password" id="auth-login-password" placeholder="तुमचा पासवर्ड टाका" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-brand-500 outline-none text-sm">
+            </div>
+            <p id="auth-err-pass" class="hidden text-xs font-semibold text-rose-600"></p>
+            <button type="button" onclick="loginWithPassword()" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-sm transition-colors">
+                Login with Password
+            </button>
+        </div>
+
+        <div id="auth-panel-otp" class="hidden space-y-3.5">
+            <div id="auth-step-1" class="space-y-3.5">
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name <span class="text-slate-400 font-normal">(for new students)</span></label>
-                    <input type="text" id="auth-name" placeholder="e.g., Rohit Deshmukh" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-200 outline-none text-sm">
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name</label>
+                    <input type="text" id="auth-name" placeholder="e.g., Rohit Deshmukh" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-brand-500 outline-none text-sm">
                 </div>
-                <div>
+                <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-bold">
+                    <button type="button" id="otp-ch-phone" onclick="setOtpChannel('phone')" class="py-1.5 rounded-lg bg-white text-brand-700 shadow-sm">Mobile (+91)</button>
+                    <button type="button" id="otp-ch-email" onclick="setOtpChannel('email')" class="py-1.5 rounded-lg text-slate-600">Email</button>
+                </div>
+                <div id="otp-input-phone-wrap">
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Mobile Number</label>
-                    <div class="flex items-center rounded-xl border border-slate-300 focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-200 overflow-hidden bg-white">
+                    <div class="flex items-center rounded-xl border border-slate-300 overflow-hidden bg-white">
                         <span class="px-3.5 py-2.5 bg-slate-50 border-r border-slate-200 text-sm font-bold text-slate-700">+91</span>
-                        <input type="tel" id="auth-phone" maxlength="10" placeholder="9876543210" class="flex-1 px-3.5 py-2.5 outline-none text-sm font-medium tracking-wide">
+                        <input type="tel" id="auth-phone" maxlength="10" placeholder="9876543210" class="flex-1 px-3.5 py-2.5 outline-none text-sm font-medium">
                     </div>
                 </div>
+                <div id="otp-input-email-wrap" class="hidden">
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
+                    <input type="email" id="auth-email" placeholder="student@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 outline-none text-sm">
+                </div>
                 <p id="auth-err-1" class="hidden text-xs font-semibold text-rose-600"></p>
-                <button onclick="sendOTP()" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-sm transition-colors flex items-center justify-center gap-2">
-                    Send 6-Digit OTP <i class="fa-solid fa-arrow-right"></i>
+                <button type="button" onclick="sendOTP()" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-sm transition-colors">
+                    Send 6-Digit OTP <i class="fa-solid fa-arrow-right ml-1"></i>
                 </button>
             </div>
 
-            <!-- Step 2: 6-Digit OTP Verification -->
-            <div id="auth-step-2" class="hidden space-y-4">
+            <div id="auth-step-2" class="hidden space-y-3.5">
                 <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center justify-between">
                     <span><i class="fa-solid fa-circle-info mr-1"></i> Verification OTP:</span>
                     <span id="otp-display-code" class="font-mono font-extrabold text-sm tracking-widest bg-white px-2.5 py-0.5 rounded border border-emerald-300">123456</span>
@@ -467,21 +495,40 @@
                 <div>
                     <div class="flex items-center justify-between mb-1">
                         <label class="text-xs font-semibold text-slate-700">Enter 6-Digit OTP</label>
-                        <button onclick="backToStep1()" class="text-[11px] font-semibold text-brand-600 hover:underline">Change Number</button>
+                        <button type="button" onclick="backToStep1()" class="text-[11px] font-semibold text-brand-600 hover:underline">Change</button>
                     </div>
-                    <input type="tel" id="auth-otp-input" maxlength="6" placeholder="• • • • • •" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-200 outline-none text-center text-xl font-mono font-bold tracking-[0.5em]">
+                    <input type="tel" id="auth-otp-input" maxlength="6" placeholder="• • • • • •" class="w-full px-4 py-3 rounded-xl border border-slate-300 outline-none text-center text-xl font-mono font-bold tracking-[0.5em]">
                 </div>
                 <p id="auth-err-2" class="hidden text-xs font-semibold text-rose-600"></p>
-                <button onclick="verifyOTP()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition-colors">
-                    Verify & Continue
+                <button type="button" onclick="verifyOTP()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition-colors">
+                    Verify &amp; Continue
                 </button>
                 <div class="text-center text-xs text-slate-500">
-                    Didn't receive code? <span id="otp-timer-wrap">Resend in <strong id="otp-resend-sec">30</strong>s</span>
-                    <button id="otp-resend-btn" onclick="sendOTP()" class="hidden font-bold text-brand-600 hover:underline">Resend OTP</button>
+                    <span id="otp-timer-wrap">Resend in <strong id="otp-resend-sec">30</strong>s</span>
+                    <button type="button" id="otp-resend-btn" onclick="sendOTP()" class="hidden font-bold text-brand-600 hover:underline">Resend OTP</button>
                 </div>
+            </div>
+
+            <div id="auth-step-3" class="hidden space-y-3.5">
+                <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-900 text-xs">
+                    OTP verified! पुढच्या वेळी थेट लॉगिनसाठी तुमचा <strong>Password</strong> सेट करा.
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">New Password (min 6 chars)</label>
+                    <input type="password" id="auth-set-password" placeholder="नवीन पासवर्ड टाका" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 outline-none text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Confirm Password</label>
+                    <input type="password" id="auth-confirm-password" placeholder="पासवर्ड पुन्हा टाका" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 outline-none text-sm">
+                </div>
+                <p id="auth-err-3" class="hidden text-xs font-semibold text-rose-600"></p>
+                <button type="button" onclick="saveNewStudentPassword()" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-sm transition-colors">
+                    Save Password &amp; Enter Portal
+                </button>
             </div>
         </div>
     </div>
+</div>
 
     <!-- ==================== UPI / QR / CARD CHECKOUT MODAL ==================== -->
     <div id="checkout-modal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
