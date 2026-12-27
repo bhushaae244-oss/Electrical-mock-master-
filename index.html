@@ -5612,6 +5612,28 @@ window.togglePassVisibility = function (inputId, btn) {
     window.handleSignUpVerifyOTP = handleSignUpVerifyOTP;
     window.handleSignUpSavePassword = handleSignUpSavePassword;
 })();
+    window.sendForgotOtp = async function () {
+  const channel = document.getElementById("resetChannel")?.value || "email";
+  const raw = (document.getElementById("resetTarget")?.value || "").trim();
+  const msg = document.getElementById("forgot-msg");
+  const setMsg = (t) => { if (msg) msg.textContent = t; };
+  const sb = window.sb || window.supabaseClient;
+
+  if (!raw) return setMsg("Email किंवा Mobile number टाका.");
+  if (!sb?.auth) return setMsg("Supabase auth उपलब्ध नाही.");
+
+  if (channel === "email") {
+    const { error } = await sb.auth.signInWithOtp({ email: raw });
+    if (error) return setMsg(error.message);
+    setMsg("Email वर OTP पाठवला आहे.");
+  } else {
+    const phone = raw.startsWith("+") ? raw : "+91" + raw.replace(/\D/g, "");
+    const { error } = await sb.auth.signInWithOtp({ phone });
+    if (error) return setMsg(error.message);
+    setMsg("Mobile वर OTP पाठवला आहे.");
+  }
+};
+
 </script>
 <div id="forgotModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.75);align-items:center;justify-content:center;padding:16px;">
   <div style="background:#fff;width:100%;max-width:420px;border-radius:16px;padding:20px;position:relative;">
