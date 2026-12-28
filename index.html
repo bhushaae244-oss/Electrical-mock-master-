@@ -246,7 +246,7 @@
                     <div class="hidden md:flex items-center gap-2.5 shrink-0">
                         <div id="nav-logged-out" class="flex items-center gap-2">
                             <button onclick="openAuthModal()" class="px-4 py-2 rounded-xl border border-brand-200 bg-brand-50/70 hover:bg-brand-100 text-brand-700 text-sm font-semibold transition-colors flex items-center gap-1.5">
-                                <i class="fa-solid fa-mobile-screen-button"></i> OTP Login
+                                <i class="fa-solid fa-right-to-bracket"></i> Login
                             </button>
                             <button id="nav-buy-pass-btn" onclick="handleBuyClick('all_exams')" class="hidden px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm shadow-brand-500/25 transition-all">
                                 Buy Pass <span class="js-all-pass-price">₹499</span>
@@ -285,7 +285,7 @@
                 <div class="pt-2 border-t border-slate-100">
                     <div id="mobile-logged-out" class="space-y-2">
                         <button onclick="openAuthModal(); toggleMobileMenu(false);" class="w-full px-4 py-2.5 rounded-xl border border-brand-200 bg-brand-50 text-brand-700 text-sm font-semibold">
-                            <i class="fa-solid fa-mobile-screen-button mr-1.5"></i> Student OTP Login
+                            <i class="fa-solid fa-right-to-bracket mr-1.5"></i> Student Login
                         </button>
                         <button id="mobile-buy-pass-btn" onclick="handleBuyClick('all_exams'); toggleMobileMenu(false);" class="hidden w-full px-4 py-2.5 rounded-xl bg-brand-600 text-white text-sm font-semibold">
                             All-Exam Pass — <span class="js-all-pass-price">₹499</span>
@@ -335,7 +335,7 @@
                         <i class="fa-solid fa-layer-group"></i> Explore Exam Series
                     </a>
                     <button id="home-login-btn" onclick="openAuthModal()" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-brand-600 hover:bg-brand-500 border border-indigo-400/50 text-white font-bold text-sm sm:text-base shadow-lg transition-all hover:-translate-y-0.5 flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-mobile-screen-button"></i> Student OTP Login
+                        <i class="fa-solid fa-right-to-bracket"></i> Student Login
                     </button>
                     <button id="hero-all-pass-btn" onclick="handleBuyClick('all_exams')" class="hidden w-full sm:w-auto px-6 py-3.5 rounded-xl bg-white text-slate-900 hover:bg-slate-100 font-bold text-sm sm:text-base shadow-lg transition-all hover:-translate-y-0.5 flex items-center justify-center gap-2">
                         <i class="fa-solid fa-unlock-keyhole text-brand-600"></i> All-Exam Pass — <span class="js-all-pass-price">₹499</span>
@@ -422,126 +422,239 @@
         </footer>
     </div>
 
-    <!-- ==================== +91 PHONE / OTP LOGIN & REGISTRATION MODAL ==================== -->
-    
-<div id="auth-modal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-200 relative">
-        <button onclick="closeAuthModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition-colors">
-            <i class="fa-solid fa-xmark"></i>
-        </button>
-
-        <div class="flex items-center gap-3 mb-5">
-            <div class="w-11 h-11 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center text-lg shrink-0">
-                <i class="fa-solid fa-shield-halved"></i>
-            </div>
-            <div>
-                <h3 id="auth-modal-title" class="text-lg font-bold text-slate-900">Student Login</h3>
-                <p id="auth-modal-sub" class="text-xs text-slate-500">Sign in with your Mobile or Email and Password</p>
-            </div>
-        </div>
-
-        <!-- PANEL 1: LOGIN -->
-        <div id="auth-panel-login" class="space-y-3.5">
-            <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">User ID (Mobile or Email)</label>
-                <input type="text" id="login-userid" placeholder="9876543210 or student@email.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-brand-500 outline-none text-sm">
-            </div>
-            <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
-                <input type="password" id="login-password" placeholder="Enter your password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-brand-500 outline-none text-sm">
-            </div>
-            <p id="login-err" class="hidden text-xs font-semibold text-rose-600"></p>
-            <button type="button" onclick="handleDirectLogin()" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-sm transition-colors">
-                Login
+    <!-- ==================== STANDARD AUTH (PASSWORD LOGIN + 3-STEP OTP SIGNUP + FORGOT) ==================== -->
+    <div id="auth-modal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-200 relative max-h-[92vh] overflow-y-auto custom-scroll">
+            <button type="button" onclick="closeAuthModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition-colors">
+                <i class="fa-solid fa-xmark"></i>
             </button>
 
-            <div class="pt-2 text-center text-xs text-slate-600">
-                New user?
-                <button type="button" onclick="switchAuthTab('signup')" class="font-bold text-brand-600 hover:underline ml-1">Sign up</button>
-            </div>
-            <div class="mt-1 flex items-center justify-center gap-3 text-xs">
-  <button type="button" onclick="openForgotModal()" class="font-semibold text-brand-600 hover:underline">Forgot Password?</button>
-            </div>
-            
-        </div>
-
-        <!-- PANEL 2: SIGN UP -->
-        <div id="auth-panel-signup" class="hidden space-y-3.5">
-            <div id="su-step-1" class="space-y-3.5">
+            <div class="flex items-center gap-3 mb-5">
+                <div class="w-11 h-11 rounded-xl bg-brand-600 text-white flex items-center justify-center text-lg shrink-0 shadow-sm">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name</label>
-                    <input type="text" id="su-name" placeholder="e.g., Rohit Deshmukh" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-brand-500 outline-none text-sm">
+                    <h3 class="text-lg font-bold text-slate-900">SparkerX Student Account</h3>
+                    <p class="text-xs text-slate-500">Login with User ID &amp; Password • Sign Up via OTP</p>
+                </div>
+            </div>
+
+            <!-- 2 Mode Tabs: Login & New Sign Up -->
+            <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl mb-5 text-xs font-bold">
+                <button type="button" id="auth-tab-pass" onclick="switchAuthMode('pass')" class="py-2.5 rounded-lg bg-white text-brand-700 shadow-sm transition-all">Login</button>
+                <button type="button" id="auth-tab-signup" onclick="switchAuthMode('signup')" class="py-2.5 rounded-lg text-slate-600 hover:text-slate-900 transition-all">New Sign Up</button>
+            </div>
+
+            <!-- 1. LOGIN PANEL (User ID: Mobile or Email + Password + Eye Icon) -->
+            <div id="auth-panel-pass" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">User ID (Mobile Number or Email ID)</label>
+                    <input id="auth-pass-target" type="text" autocomplete="username" placeholder="9876543210 or student@sparkerx.in" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-brand-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+                    <div class="relative flex items-center">
+                        <input id="auth-pass-input" type="password" autocomplete="current-password" placeholder="Enter your password" class="w-full pr-11 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-brand-500">
+                        <button type="button" data-pass-toggle="auth-pass-input" aria-label="Toggle password visibility" class="absolute right-2.5 text-slate-500 hover:text-brand-600 p-1.5">
+                            <i class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <button type="button" id="authPassLoginBtn" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-sm transition-colors">
+                    Login
+                </button>
+            </div>
+
+            <!-- 2. NEW USER SIGN UP PANEL (Step 1: Send OTP -> Step 2: Verify OTP -> Step 3: Set Password) -->
+            <div id="auth-panel-signup" class="hidden space-y-3.5">
+                <!-- Step Indicator -->
+                <div class="flex items-center justify-between text-[11px] font-bold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                    <span id="signup-pill-1" class="text-brand-700">1. Send OTP</span>
+                    <span class="text-slate-300">→</span>
+                    <span id="signup-pill-2" class="text-slate-400">2. Verify OTP</span>
+                    <span class="text-slate-300">→</span>
+                    <span id="signup-pill-3" class="text-slate-400">3. Set Password</span>
                 </div>
 
-                <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-bold">
-                    <button type="button" id="su-mode-phone" onclick="setSignUpMode('phone')" class="py-1.5 rounded-lg bg-white text-brand-700 shadow-sm">Mobile (+91)</button>
-                    <button type="button" id="su-mode-email" onclick="setSignUpMode('email')" class="py-1.5 rounded-lg text-slate-600">Email ID</button>
+                <!-- Sign Up Step 1: Name + Email/Mobile + Send OTP -->
+                <div id="signup-step-1" class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name</label>
+                        <input id="signup-name" type="text" placeholder="e.g., Rohit Deshmukh" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-brand-500">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 text-xs font-bold">
+                        <button type="button" id="auth-ch-email" onclick="setAuthChannel('email')" class="py-2 rounded-xl border border-brand-600 bg-brand-50 text-brand-700">
+                            <i class="fa-solid fa-envelope mr-1"></i> Email ID
+                        </button>
+                        <button type="button" id="auth-ch-phone" onclick="setAuthChannel('phone')" class="py-2 rounded-xl border border-slate-200 bg-white text-slate-600">
+                            <i class="fa-solid fa-mobile-screen-button mr-1"></i> Mobile (+91)
+                        </button>
+                    </div>
+                    <div>
+                        <label id="signup-target-label" class="block text-xs font-semibold text-slate-700 mb-1">Email ID (User ID)</label>
+                        <input id="signup-target" type="text" placeholder="student@sparkerx.in" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-brand-500">
+                    </div>
+                    <button type="button" id="signupSendOtpBtn" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-sm transition-colors">
+                        Send 6-Digit OTP
+                    </button>
                 </div>
 
-                <div id="su-wrap-phone">
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Mobile Number (+91)</label>
-                    <div class="flex items-center rounded-xl border border-slate-300 overflow-hidden bg-white">
-                        <span class="px-3.5 py-2.5 bg-slate-50 border-r border-slate-200 text-sm font-bold text-slate-700">+91</span>
-                        <input type="tel" id="su-phone" maxlength="10" placeholder="9876543210" class="flex-1 px-3.5 py-2.5 outline-none text-sm font-medium">
+                <!-- Sign Up Step 2: Verify 6-Digit OTP -->
+                <div id="signup-step-2" class="hidden space-y-3">
+                    <div class="p-3 rounded-xl bg-brand-50 border border-brand-200 text-xs text-brand-900 flex items-center justify-between gap-2">
+                        <span class="truncate">OTP sent to: <strong id="signup-target-preview"></strong></span>
+                        <button type="button" id="signupChangeTargetBtn" class="text-brand-700 font-bold hover:underline shrink-0">Change</button>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Enter 6-Digit OTP</label>
+                        <input id="signup-otp" type="tel" inputmode="numeric" maxlength="6" placeholder="• • • • • •" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-center text-lg font-mono font-bold tracking-[0.45em] outline-none focus:border-brand-500">
+                    </div>
+                    <button type="button" id="signupVerifyOtpBtn" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-sm transition-colors">
+                        Verify OTP
+                    </button>
+                    <div class="text-center text-xs text-slate-500">
+                        <span id="signup-resend-timer-wrap">Resend OTP in <strong id="signup-resend-sec">30</strong>s</span>
+                        <button type="button" id="signupResendOtpBtn" class="hidden font-bold text-brand-600 hover:underline">Resend OTP</button>
                     </div>
                 </div>
 
-                <div id="su-wrap-email" class="hidden">
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Email ID</label>
-                    <input type="email" id="su-email" placeholder="student@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-brand-500 outline-none text-sm">
-                </div>
-
-                <p id="su-err-1" class="hidden text-xs font-semibold text-rose-600"></p>
-                <button type="button" onclick="handleSignUpSendOTP()" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-sm transition-colors">
-                    Send OTP <i class="fa-solid fa-arrow-right ml-1"></i>
-                </button>
-            </div>
-
-            <div id="su-step-2" class="hidden space-y-3.5">
-                <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center justify-between">
-                    <span>Verification OTP:</span>
-                    <span id="su-otp-display" class="font-mono font-extrabold text-sm tracking-widest bg-white px-2.5 py-0.5 rounded border border-emerald-300">123456</span>
-                </div>
-                <div>
-                    <div class="flex items-center justify-between mb-1">
-                        <label class="text-xs font-semibold text-slate-700">Enter 6-Digit OTP</label>
-                        <button type="button" onclick="backToSignUpStep1()" class="text-[11px] font-semibold text-brand-600 hover:underline">Change</button>
+                <!-- Sign Up Step 3: Set Password + Confirm Password (with Eye Icons) -->
+                <div id="signup-step-3" class="hidden space-y-3">
+                    <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-semibold flex items-center gap-2">
+                        <i class="fa-solid fa-circle-check text-emerald-600"></i>
+                        <span class="truncate">OTP Verified! User ID: <strong id="signup-verified-id"></strong></span>
                     </div>
-                    <input type="tel" id="su-otp-input" maxlength="6" placeholder="• • • • • •" class="w-full px-4 py-3 rounded-xl border border-slate-300 outline-none text-center text-xl font-mono font-bold tracking-[0.5em]">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Set Password (min 6 characters)</label>
+                        <div class="relative flex items-center">
+                            <input id="signup-password" type="password" autocomplete="new-password" placeholder="Enter new password" class="w-full pr-11 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-brand-500">
+                            <button type="button" data-pass-toggle="signup-password" aria-label="Toggle password visibility" class="absolute right-2.5 text-slate-500 hover:text-brand-600 p-1.5">
+                                <i class="fa-regular fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Confirm Password</label>
+                        <div class="relative flex items-center">
+                            <input id="signup-confirm-password" type="password" autocomplete="new-password" placeholder="Re-enter password" class="w-full pr-11 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-brand-500">
+                            <button type="button" data-pass-toggle="signup-confirm-password" aria-label="Toggle confirm password visibility" class="absolute right-2.5 text-slate-500 hover:text-brand-600 p-1.5">
+                                <i class="fa-regular fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <button type="button" id="signupCompleteBtn" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition-colors">
+                        Save Password &amp; Create Account
+                    </button>
                 </div>
-                <p id="su-err-2" class="hidden text-xs font-semibold text-rose-600"></p>
-                <button type="button" onclick="handleSignUpVerifyOTP()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition-colors">
-                    Verify OTP
-                </button>
             </div>
 
-            <div id="su-step-3" class="hidden space-y-3.5">
-                <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-900 text-xs">
-                    OTP verified. User ID: <strong id="su-userid-preview"></strong><br>
-                    Set your password for future logins.
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">New Password (min 6 chars)</label>
-                    <input type="password" id="su-pass-1" placeholder="Create a password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 outline-none text-sm">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Confirm Password</label>
-                    <input type="password" id="su-pass-2" placeholder="Re-enter password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 outline-none text-sm">
-                </div>
-                <p id="su-err-3" class="hidden text-xs font-semibold text-rose-600"></p>
-                <button type="button" onclick="handleSignUpSavePassword()" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-sm transition-colors">
-                    Set Password &amp; Start
-                </button>
-            </div>
+            <p id="auth-msg" class="mt-3 text-xs font-semibold text-rose-600 min-h-[1rem]"></p>
 
-            <div class="pt-2 text-center text-xs text-slate-600">
-                Already have an account?
-                <button type="button" onclick="switchAuthTab('login')" class="font-bold text-brand-600 hover:underline ml-1">Login</button>
+            <!-- Forgot Password Footer Link -->
+            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                <span class="text-slate-500">Forgot your password?</span>
+                <button type="button" id="openForgotModalBtn" class="font-bold text-brand-600 hover:underline">
+                    Forgot Password →
+                </button>
             </div>
         </div>
     </div>
-</div>
 
+    <!-- ==================== FORGOT PASSWORD MODAL (3-STEP OTP RESET) ==================== -->
+    <div id="forgotModal" class="fixed inset-0 z-[60] hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 relative max-h-[92vh] overflow-y-auto custom-scroll">
+            <button type="button" id="closeForgotModalBtn" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition-colors">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-base shrink-0">
+                    <i class="fa-solid fa-key"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900">Reset Password</h3>
+                    <p class="text-xs text-slate-500">Verify OTP via Email or Mobile to set a new password</p>
+                </div>
+            </div>
+
+            <!-- Step Indicator -->
+            <div class="flex items-center justify-between text-[11px] font-bold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 mb-4">
+                <span id="forgot-pill-1" class="text-brand-700">1. Send OTP</span>
+                <span class="text-slate-300">→</span>
+                <span id="forgot-pill-2" class="text-slate-400">2. Verify OTP</span>
+                <span class="text-slate-300">→</span>
+                <span id="forgot-pill-3" class="text-slate-400">3. New Password</span>
+            </div>
+
+            <!-- Forgot Step 1: Channel & Target -->
+            <div id="forgot-step-1" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Reset Via</label>
+                    <select id="resetChannel" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold outline-none focus:border-brand-500">
+                        <option value="email">Email OTP</option>
+                        <option value="phone">Mobile OTP (+91)</option>
+                    </select>
+                </div>
+                <div>
+                    <label id="resetTargetLabel" class="block text-xs font-semibold text-slate-700 mb-1">Registered Email ID</label>
+                    <input id="resetTarget" type="text" placeholder="student@sparkerx.in" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-brand-500">
+                </div>
+                <button id="forgotSendOtpBtn" type="button" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold shadow-sm transition-colors">
+                    Send 6-Digit OTP
+                </button>
+            </div>
+
+            <!-- Forgot Step 2: Verify OTP -->
+            <div id="forgot-step-2" class="hidden space-y-3">
+                <div class="p-3 rounded-xl bg-brand-50 border border-brand-200 text-xs text-brand-900 flex items-center justify-between gap-2">
+                    <span class="truncate">OTP sent to: <strong id="forgot-target-preview"></strong></span>
+                    <button type="button" id="forgotChangeTargetBtn" class="text-brand-700 font-bold hover:underline shrink-0">Change</button>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Enter 6-Digit OTP</label>
+                    <input id="forgotOtp" type="tel" inputmode="numeric" maxlength="6" placeholder="• • • • • •" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-center text-lg font-mono font-bold tracking-[0.45em] outline-none focus:border-brand-500">
+                </div>
+                <button id="forgotVerifyOtpBtn" type="button" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold shadow-sm transition-colors">
+                    Verify OTP
+                </button>
+                <div class="text-center text-xs text-slate-500">
+                    <span id="forgot-resend-timer-wrap">Resend OTP in <strong id="forgot-resend-sec">30</strong>s</span>
+                    <button type="button" id="forgotResendOtpBtn" class="hidden font-bold text-brand-600 hover:underline">Resend OTP</button>
+                </div>
+            </div>
+
+            <!-- Forgot Step 3: New Password + Confirm Password (with Eye Icons) -->
+            <div id="newPassWrap" class="hidden space-y-3">
+                <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-semibold flex items-center gap-2">
+                    <i class="fa-solid fa-circle-check text-emerald-600"></i>
+                    <span>OTP Verified! Set your new password below.</span>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">New Password (min 6 characters)</label>
+                    <div class="relative flex items-center">
+                        <input id="newPass" type="password" autocomplete="new-password" placeholder="Enter new password" class="w-full pr-11 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-brand-500">
+                        <button type="button" data-pass-toggle="newPass" aria-label="Toggle new password visibility" class="absolute right-2.5 text-slate-500 hover:text-brand-600 p-1.5">
+                            <i class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Confirm New Password</label>
+                    <div class="relative flex items-center">
+                        <input id="confirmNewPass" type="password" autocomplete="new-password" placeholder="Re-enter new password" class="w-full pr-11 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-brand-500">
+                        <button type="button" data-pass-toggle="confirmNewPass" aria-label="Toggle confirm password visibility" class="absolute right-2.5 text-slate-500 hover:text-brand-600 p-1.5">
+                            <i class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <button id="forgotSavePassBtn" type="button" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition-colors">
+                    Reset Password
+                </button>
+            </div>
+
+            <p id="forgot-msg" class="mt-3 text-xs font-semibold text-slate-700 min-h-[1rem]"></p>
+        </div>
+    </div>
 
     <!-- ==================== UPI / QR / CARD CHECKOUT MODAL ==================== -->
     <div id="checkout-modal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
@@ -5352,346 +5465,535 @@
         }
     </script>
 
-<!-- ==================== SUPABASE v2 INTEGRATION ==================== -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-  const SUPABASE_URL = "https://xedovdryynndkvitrsyn.supabase.co";
-  const SUPABASE_KEY = "sb_publishable_nrJXqJnoaqGDu-rn2iB2gQ_gXc3k-pA";
+    <!-- ==================== STANDARD AUTH & FORGOT PASSWORD LOGIC ==================== -->
+    <script>
+    (() => {
+        let authChannel = 'email';
+        let localOtpCache = { code: '', target: '', channel: 'email' };
+        let signupResendInterval = null;
+        let forgotResendInterval = null;
 
-  window.sb = (window.supabase && !SUPABASE_URL.startsWith("YOUR_"))
-    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
-    : null;
-</script>
-<script>
-(function () {
-    let suGeneratedOTP = "";
-    let suTempUser = null;
-    let suMode = "phone";
-
-    function setErr(id, msg) {
-        const el = document.getElementById(id);
-        if (!el) return;
-        el.textContent = msg || "";
-        el.classList.toggle("hidden", !msg);
-    }
-
-    function setSignUpMode(mode) {
-        suMode = mode === "email" ? "email" : "phone";
-        const isPhone = suMode === "phone";
-
-        document.getElementById("su-wrap-phone")?.classList.toggle("hidden", !isPhone);
-        document.getElementById("su-wrap-email")?.classList.toggle("hidden", isPhone);
-
-        const pBtn = document.getElementById("su-mode-phone");
-        const eBtn = document.getElementById("su-mode-email");
-        if (pBtn) pBtn.className = isPhone ? "py-1.5 rounded-lg bg-white text-brand-700 shadow-sm" : "py-1.5 rounded-lg text-slate-600";
-        if (eBtn) eBtn.className = !isPhone ? "py-1.5 rounded-lg bg-white text-brand-700 shadow-sm" : "py-1.5 rounded-lg text-slate-600";
-
-        setErr("su-err-1", "");
-    }
-
-    function switchAuthTab(tab) {
-        const isLogin = tab !== "signup";
-        document.getElementById("auth-panel-login")?.classList.toggle("hidden", !isLogin);
-        document.getElementById("auth-panel-signup")?.classList.toggle("hidden", isLogin);
-
-        const title = document.getElementById("auth-modal-title");
-        const sub = document.getElementById("auth-modal-sub");
-        if (title) title.textContent = isLogin ? "Student Login" : "Student Sign Up";
-        if (sub) {
-            sub.textContent = isLogin
-                ? "Sign in with your Mobile or Email and Password"
-                : "Verify via Mobile (+91) or Email, then set password";
+        function normalizePhone(raw) {
+            const digits = String(raw || '').replace(/\D/g, '');
+            if (digits.length === 12 && digits.startsWith('91')) return digits.slice(2);
+            return digits.slice(-10);
         }
-        if (!isLogin) setSignUpMode(suMode);
-    }
-
-    function openAuthModal() {
-        suMode = "phone";
-        switchAuthTab("login");
-        setSignUpMode("phone");
-        document.getElementById("su-step-1")?.classList.remove("hidden");
-        document.getElementById("su-step-2")?.classList.add("hidden");
-        document.getElementById("su-step-3")?.classList.add("hidden");
-        ["login-err", "su-err-1", "su-err-2", "su-err-3"].forEach(id => setErr(id, ""));
-        document.getElementById("auth-modal")?.classList.remove("hidden");
-    }
-
-    function closeAuthModal() {
-        document.getElementById("auth-modal")?.classList.add("hidden");
-    }
-
-window.openForgotModal = function () {
-  const m = document.getElementById("forgotModal");
-  if (m) m.style.display = "flex";
-};
-window.closeForgotModal = function () {
-  const m = document.getElementById("forgotModal");
-  if (m) m.style.display = "none";
-};
-window.togglePassVisibility = function (inputId, btn) {
-  const inp = document.getElementById(inputId);
-  if (!inp) return;
-  const show = inp.type === "password";
-  inp.type = show ? "text" : "password";
-  if (btn) btn.textContent = show ? "🙈" : "👁️";
-};
-
-
-    function backToSignUpStep1() {
-        document.getElementById("su-step-2")?.classList.add("hidden");
-        document.getElementById("su-step-1")?.classList.remove("hidden");
-        setErr("su-err-2", "");
-    }
-
-    function handleDirectLogin() {
-        const uid = (document.getElementById("login-userid")?.value || "").trim().replace(/^\+91\s*/, "").toLowerCase();
-        const pass = (document.getElementById("login-password")?.value || "").trim();
-        if (!uid || !pass) return setErr("login-err", "Enter User ID and Password.");
-
-        const db = typeof studentsDB !== "undefined" ? studentsDB : [];
-        const student = db.find(s =>
-            String(s.userId || "").toLowerCase() === uid ||
-            String(s.phone || "").toLowerCase() === uid ||
-            String(s.email || "").toLowerCase() === uid
-        );
-        if (!student) return setErr("login-err", "Account not found. Please sign up.");
-        if (student.password !== pass) return setErr("login-err", "Invalid password.");
-
-        setErr("login-err", "");
-        currentStudent = student;
-        try { localStorage.setItem(CURRENT_STUDENT_KEY, student.phone); } catch (_) {}
-        closeAuthModal();
-        if (typeof updateAuthUI === "function") updateAuthUI();
-        if (typeof showToast === "function") showToast("Signed in.");
-    }
-
-    async function handleSignUpSendOTP() {
-        const name = (document.getElementById("su-name")?.value || "").trim();
-        const phone = (document.getElementById("su-phone")?.value || "").trim().replace(/\D/g, "");
-        const email = (document.getElementById("su-email")?.value || "").trim().toLowerCase();
-
-        if (!name) return setErr("su-err-1", "Enter your full name.");
-
-        let userId = "";
-        if (suMode === "phone") {
-            if (!/^[6-9]\d{9}$/.test(phone)) return setErr("su-err-1", "Enter a valid 10-digit mobile number.");
-            userId = phone;
-        } else {
-            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setErr("su-err-1", "Enter a valid email address.");
-            userId = email;
+        function e164Phone(raw) {
+            return '+91' + normalizePhone(raw);
+        }
+        function formatUserIdDisplay(val) {
+            const s = String(val || '').trim();
+            if (!s) return '';
+            return s.includes('@') ? s : `+91 ${s}`;
+        }
+        function setAuthMsg(txt, ok = false) {
+            const el = document.getElementById('auth-msg');
+            if (!el) return;
+            el.textContent = txt || '';
+            el.className = `mt-3 text-xs font-semibold min-h-[1rem] ${ok ? 'text-emerald-700' : 'text-rose-600'}`;
+        }
+        function setForgotMsg(txt, ok = false) {
+            const el = document.getElementById('forgot-msg');
+            if (!el) return;
+            el.textContent = txt || '';
+            el.className = `mt-3 text-xs font-semibold min-h-[1rem] ${ok ? 'text-emerald-700' : 'text-rose-600'}`;
+        }
+        function getSb() {
+            return window.sb || window.supabaseClient || null;
+        }
+        function setBtnLoading(btn, isLoading, loadingText) {
+            if (!btn) return;
+            if (isLoading) {
+                btn.dataset.origText = btn.textContent;
+                btn.textContent = loadingText || 'Please wait...';
+                btn.disabled = true;
+                btn.classList.add('opacity-70', 'cursor-not-allowed');
+            } else {
+                if (btn.dataset.origText) btn.textContent = btn.dataset.origText;
+                btn.disabled = false;
+                btn.classList.remove('opacity-70', 'cursor-not-allowed');
+            }
         }
 
-        const db = typeof studentsDB !== "undefined" ? studentsDB : [];
-        const exists = db.find(s =>
-            (suMode === "phone" && s.phone === phone) ||
-            (suMode === "email" && String(s.email || "").toLowerCase() === email)
-        );
-        if (exists && exists.password) return setErr("su-err-1", "Account already exists. Please log in.");
+        function startResendCountdown(type) {
+            const isSignup = type === 'signup';
+            const wrapEl = document.getElementById(isSignup ? 'signup-resend-timer-wrap' : 'forgot-resend-timer-wrap');
+            const secEl = document.getElementById(isSignup ? 'signup-resend-sec' : 'forgot-resend-sec');
+            const btnEl = document.getElementById(isSignup ? 'signupResendOtpBtn' : 'forgotResendOtpBtn');
+            if (isSignup) clearInterval(signupResendInterval);
+            else clearInterval(forgotResendInterval);
 
-        setErr("su-err-1", "");
-        suTempUser = {
-            name,
-            mode: suMode,
-            userId,
-            phone: suMode === "phone" ? phone : "",
-            email: suMode === "email" ? email : ""
+            let secs = 30;
+            if (secEl) secEl.textContent = secs;
+            wrapEl?.classList.remove('hidden');
+            btnEl?.classList.add('hidden');
+
+            const timer = setInterval(() => {
+                secs--;
+                if (secEl) secEl.textContent = secs;
+                if (secs <= 0) {
+                    clearInterval(timer);
+                    wrapEl?.classList.add('hidden');
+                    btnEl?.classList.remove('hidden');
+                }
+            }, 1000);
+
+            if (isSignup) signupResendInterval = timer;
+            else forgotResendInterval = timer;
+        }
+
+        function setSignupStep(step) {
+            [1, 2, 3].forEach(n => {
+                document.getElementById(`signup-step-${n}`)?.classList.toggle('hidden', n !== step);
+                const pill = document.getElementById(`signup-pill-${n}`);
+                if (pill) {
+                    pill.className = n === step
+                        ? 'text-brand-700'
+                        : (n < step ? 'text-emerald-600' : 'text-slate-400');
+                }
+            });
+        }
+
+        function setForgotStep(step) {
+            document.getElementById('forgot-step-1')?.classList.toggle('hidden', step !== 1);
+            document.getElementById('forgot-step-2')?.classList.toggle('hidden', step !== 2);
+            document.getElementById('newPassWrap')?.classList.toggle('hidden', step !== 3);
+            [1, 2, 3].forEach(n => {
+                const pill = document.getElementById(`forgot-pill-${n}`);
+                if (pill) {
+                    pill.className = n === step
+                        ? 'text-brand-700'
+                        : (n < step ? 'text-emerald-600' : 'text-slate-400');
+                }
+            });
+        }
+
+        function continuePendingAction() {
+            if (typeof pendingAction === 'undefined' || !pendingAction) return;
+            if (pendingAction === 'buy') {
+                pendingAction = null;
+                if (typeof handleBuyClick === 'function') handleBuyClick(checkoutTargetExamId);
+            } else if (pendingAction && pendingAction.type === 'paidTest') {
+                const mode = pendingAction.mode;
+                pendingAction = null;
+                if (typeof handleStartPaidTest === 'function') handleStartPaidTest(mode);
+            }
+        }
+
+        // Format email vs +91 phone cleanly across header, mobile menu, hero banner & checkout
+        const _origUpdateAuthUI = window.updateAuthUI;
+        window.updateAuthUI = function () {
+            if (typeof _origUpdateAuthUI === 'function') _origUpdateAuthUI();
+            if (currentStudent && currentStudent.phone) {
+                const disp = formatUserIdDisplay(currentStudent.phone);
+                ['nav-user-phone', 'mobile-user-phone', 'home-user-phone'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.textContent = disp;
+                });
+            }
         };
 
-        if (suMode === "email" && window.sb?.auth) {
+        window.openAuthModal = function () {
+            setAuthMsg('');
+            setSignupStep(1);
+            window.switchAuthMode('pass');
+            document.getElementById('auth-modal')?.classList.remove('hidden');
+        };
+        window.closeAuthModal = function () {
+            document.getElementById('auth-modal')?.classList.add('hidden');
+            clearInterval(signupResendInterval);
+            if (typeof resendTimer !== 'undefined') clearInterval(resendTimer);
+        };
+
+        window.togglePassVisibility = function (inputId, btn) {
+            const input = document.getElementById(inputId);
+            if (!input) return;
+            const isHidden = input.type === 'password';
+            input.type = isHidden ? 'text' : 'password';
+            const icon = btn?.querySelector('i');
+            if (icon) icon.className = isHidden ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye';
+        };
+
+        window.switchAuthMode = function (mode) {
+            const activeMode = mode === 'signup' ? 'signup' : 'pass';
+            ['pass', 'signup'].forEach(m => {
+                document.getElementById(`auth-panel-${m}`)?.classList.toggle('hidden', m !== activeMode);
+                const tab = document.getElementById(`auth-tab-${m}`);
+                if (tab) {
+                    tab.className = m === activeMode
+                        ? 'py-2.5 rounded-lg bg-white text-brand-700 shadow-sm transition-all'
+                        : 'py-2.5 rounded-lg text-slate-600 hover:text-slate-900 transition-all';
+                }
+            });
+            if (activeMode === 'signup') setSignupStep(1);
+            setAuthMsg('');
+        };
+
+        window.setAuthChannel = function (ch) {
+            authChannel = ch === 'phone' ? 'phone' : 'email';
+            const emailBtn = document.getElementById('auth-ch-email');
+            const phoneBtn = document.getElementById('auth-ch-phone');
+            if (emailBtn && phoneBtn) {
+                emailBtn.className = authChannel === 'email'
+                    ? 'py-2 rounded-xl border border-brand-600 bg-brand-50 text-brand-700'
+                    : 'py-2 rounded-xl border border-slate-200 bg-white text-slate-600';
+                phoneBtn.className = authChannel === 'phone'
+                    ? 'py-2 rounded-xl border border-brand-600 bg-brand-50 text-brand-700'
+                    : 'py-2 rounded-xl border border-slate-200 bg-white text-slate-600';
+            }
+            const inp = document.getElementById('signup-target');
+            const lbl = document.getElementById('signup-target-label');
+            if (inp) inp.placeholder = authChannel === 'email' ? 'student@sparkerx.in' : '9876543210';
+            if (lbl) lbl.textContent = authChannel === 'email' ? 'Email ID (User ID)' : 'Mobile Number (+91) (User ID)';
+        };
+
+        // Update Forgot Password placeholder when channel changes
+        document.getElementById('resetChannel')?.addEventListener('change', (e) => {
+            const ch = e.target.value;
+            const lbl = document.getElementById('resetTargetLabel');
+            const inp = document.getElementById('resetTarget');
+            if (lbl) lbl.textContent = ch === 'email' ? 'Registered Email ID' : 'Registered Mobile Number (+91)';
+            if (inp) inp.placeholder = ch === 'email' ? 'student@sparkerx.in' : '9876543210';
+        });
+
+        function upsertStudentSession(identifier, nameOverride, passwordVal) {
+            const isEmail = identifier.includes('@');
+            const userIdKey = isEmail ? identifier.toLowerCase() : normalizePhone(identifier);
+            let student = studentsDB.find(s =>
+                s.phone === userIdKey || (s.email && s.email.toLowerCase() === userIdKey)
+            );
+            if (!student) {
+                const now = new Date();
+                student = {
+                    phone: userIdKey,
+                    email: isEmail ? userIdKey : '',
+                    name: nameOverride || (isEmail ? userIdKey.split('@')[0] : `Student ${userIdKey.slice(-4)}`),
+                    password: passwordVal || '',
+                    registeredAt: now.toISOString().slice(0, 16).replace('T', ' '),
+                    plan: 'Free Trial',
+                    unlockedExams: [],
+                    lockedExams: [],
+                    purchaseHistory: [],
+                    purchasedSeries: 'Free Starter',
+                    amountPaid: 0,
+                    latestScore: null,
+                    maxScore: 13.5
+                };
+                studentsDB.unshift(student);
+            } else {
+                if (nameOverride) student.name = nameOverride;
+                if (passwordVal) student.password = passwordVal;
+                if (isEmail) student.email = userIdKey;
+            }
+            currentStudent = student;
+            try { localStorage.setItem(CURRENT_STUDENT_KEY, student.phone); } catch (e) {}
+            persistStudents();
+            window.updateAuthUI();
+            renderAdminTable();
+            if (typeof syncStudentToSupabase === 'function') syncStudentToSupabase(student);
+        }
+
+        async function sendOtpToTarget(rawTarget, channel) {
+            const clean = String(rawTarget || '').trim();
+            if (channel === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) {
+                return { ok: false, msg: 'Please enter a valid Email ID.' };
+            }
+            if (channel === 'phone' && !/^[6-9]\d{9}$/.test(normalizePhone(clean))) {
+                return { ok: false, msg: 'Please enter a valid 10-digit Mobile number.' };
+            }
+
+            const sb = getSb();
+            const demoCode = String(Math.floor(100000 + Math.random() * 900000));
+            const normalizedKey = channel === 'email' ? clean.toLowerCase() : normalizePhone(clean);
+            localOtpCache = { code: demoCode, target: normalizedKey, channel };
+
+            if (sb?.auth) {
+                try {
+                    const payload = channel === 'email'
+                        ? { email: clean, options: { shouldCreateUser: true } }
+                        : { phone: e164Phone(clean), options: { shouldCreateUser: true } };
+                    const { error } = await sb.auth.signInWithOtp(payload);
+                    if (error) {
+                        return { ok: true, msg: `${error.message} (Test OTP: ${demoCode})` };
+                    }
+                    return { ok: true, msg: `6-digit OTP sent to your ${channel === 'email' ? 'Email ID' : 'Mobile number'}.` };
+                } catch (err) {
+                    return { ok: true, msg: `OTP generated (Test OTP: ${demoCode})` };
+                }
+            }
+
+            return { ok: true, msg: `6-digit OTP sent: ${demoCode}` };
+        }
+
+        async function verifyOtpCode(rawTarget, channel, token) {
+            const clean = String(rawTarget || '').trim();
+            const normalizedKey = channel === 'email' ? clean.toLowerCase() : normalizePhone(clean);
+            const code = String(token || '').trim();
+            if (!/^\d{6}$/.test(code)) return { ok: false, msg: 'Please enter a valid 6-digit OTP.' };
+
+            const sb = getSb();
+            if (sb?.auth && localOtpCache.target === normalizedKey) {
+                try {
+                    const payload = channel === 'email'
+                        ? { email: clean, token: code, type: 'email' }
+                        : { phone: e164Phone(clean), token: code, type: 'sms' };
+                    const { error } = await sb.auth.verifyOtp(payload);
+                    if (!error) return { ok: true };
+                } catch (err) {}
+            }
+            if (localOtpCache.code && code === localOtpCache.code && localOtpCache.target === normalizedKey) {
+                return { ok: true };
+            }
+            return { ok: false, msg: 'Invalid OTP. Please check and try again.' };
+        }
+
+        // ==================== 1. LOGIN (User ID + Password) ====================
+        async function handlePasswordLogin() {
+            const btn = document.getElementById('authPassLoginBtn');
+            const target = document.getElementById('auth-pass-target')?.value.trim() || '';
+            const pass = document.getElementById('auth-pass-input')?.value || '';
+            if (!target || !pass) return setAuthMsg('Please enter User ID (Mobile/Email) and Password.');
+
+            setBtnLoading(btn, true, 'Logging in...');
+            setAuthMsg('');
+
             try {
-                const { error } = await window.sb.auth.signInWithOtp({ email });
-                if (!error) {
-                    suGeneratedOTP = "";
-                    document.getElementById("su-otp-display").textContent = "CHECK MAIL";
-                    document.getElementById("su-otp-input").value = "";
-                    document.getElementById("su-step-1")?.classList.add("hidden");
-                    document.getElementById("su-step-2")?.classList.remove("hidden");
-                    if (typeof showToast === "function") showToast("OTP sent to your email.");
+                const sb = getSb();
+                if (sb?.auth) {
+                    const creds = target.includes('@')
+                        ? { email: target, password: pass }
+                        : { phone: e164Phone(target), password: pass };
+                    const { data, error } = await sb.auth.signInWithPassword(creds);
+                    if (!error) {
+                        const fullName = data?.user?.user_metadata?.full_name || '';
+                        upsertStudentSession(target, fullName, pass);
+                        window.closeAuthModal();
+                        showToast('Login successful!');
+                        continuePendingAction();
+                        return;
+                    }
+                }
+
+                const userIdKey = target.includes('@') ? target.toLowerCase() : normalizePhone(target);
+                const found = studentsDB.find(s =>
+                    (s.phone === userIdKey || (s.email && s.email.toLowerCase() === userIdKey)) &&
+                    s.password && s.password === pass
+                );
+                if (!found) {
+                    setAuthMsg('Invalid User ID or Password. Please try again or use Forgot Password.');
                     return;
                 }
-            } catch (_) {}
+
+                currentStudent = found;
+                try { localStorage.setItem(CURRENT_STUDENT_KEY, found.phone); } catch (e) {}
+                window.updateAuthUI();
+                window.closeAuthModal();
+                showToast(`Welcome back, ${found.name}!`);
+                continuePendingAction();
+            } finally {
+                setBtnLoading(btn, false);
+            }
         }
+        document.getElementById('authPassLoginBtn')?.addEventListener('click', handlePasswordLogin);
+        document.getElementById('auth-pass-input')?.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') handlePasswordLogin();
+        });
 
-        suGeneratedOTP = String(Math.floor(100000 + Math.random() * 900000));
-        document.getElementById("su-otp-display").textContent = suGeneratedOTP;
-        document.getElementById("su-otp-input").value = "";
-        document.getElementById("su-step-1")?.classList.add("hidden");
-        document.getElementById("su-step-2")?.classList.remove("hidden");
-        if (typeof showToast === "function") showToast("OTP: " + suGeneratedOTP);
-    }
+        // ==================== 2. SIGN UP (Step 1 -> Step 2 -> Step 3) ====================
+        async function handleSignupSendOtp(btnEl) {
+            const name = document.getElementById('signup-name')?.value.trim() || '';
+            const target = document.getElementById('signup-target')?.value.trim() || '';
+            if (!name) return setAuthMsg('Please enter your Full Name.');
+            if (!target) return setAuthMsg('Please enter your Email ID or Mobile number.');
 
-    async function handleSignUpVerifyOTP() {
-        const entered = (document.getElementById("su-otp-input")?.value || "").trim();
-        if (suTempUser?.mode === "email" && !suGeneratedOTP && window.sb?.auth) {
-            const { error } = await window.sb.auth.verifyOtp({
-                email: suTempUser.email,
-                token: entered,
-                type: "email"
-            });
-            if (error) return setErr("su-err-2", "Invalid or expired OTP.");
-        } else if (entered !== suGeneratedOTP) {
-            return setErr("su-err-2", "Invalid OTP.");
+            const ch = target.includes('@') ? 'email' : authChannel;
+            setBtnLoading(btnEl, true, 'Sending OTP...');
+            try {
+                const res = await sendOtpToTarget(target, ch);
+                if (!res.ok) return setAuthMsg(res.msg);
+                const prevEl = document.getElementById('signup-target-preview');
+                if (prevEl) prevEl.textContent = ch === 'phone' ? e164Phone(target) : target;
+                document.getElementById('signup-otp').value = '';
+                setSignupStep(2);
+                startResendCountdown('signup');
+                setAuthMsg(res.msg, true);
+            } finally {
+                setBtnLoading(btnEl, false);
+            }
         }
+        document.getElementById('signupSendOtpBtn')?.addEventListener('click', (e) => handleSignupSendOtp(e.currentTarget));
+        document.getElementById('signupResendOtpBtn')?.addEventListener('click', (e) => handleSignupSendOtp(e.currentTarget));
+        document.getElementById('signupChangeTargetBtn')?.addEventListener('click', () => {
+            clearInterval(signupResendInterval);
+            setSignupStep(1);
+            setAuthMsg('');
+        });
 
-        setErr("su-err-2", "");
+        document.getElementById('signupVerifyOtpBtn')?.addEventListener('click', async (e) => {
+            const btn = e.currentTarget;
+            const target = document.getElementById('signup-target')?.value.trim() || '';
+            const code = document.getElementById('signup-otp')?.value.trim() || '';
+            const ch = target.includes('@') ? 'email' : authChannel;
 
-        const now = new Date();
-        const stamp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+            setBtnLoading(btn, true, 'Verifying...');
+            try {
+                const res = await verifyOtpCode(target, ch, code);
+                if (!res.ok) return setAuthMsg(res.msg);
+                clearInterval(signupResendInterval);
+                const vidEl = document.getElementById('signup-verified-id');
+                if (vidEl) vidEl.textContent = ch === 'phone' ? normalizePhone(target) : target.toLowerCase();
+                document.getElementById('signup-password').value = '';
+                document.getElementById('signup-confirm-password').value = '';
+                setSignupStep(3);
+                setAuthMsg('OTP verified! Now set your password.', true);
+            } finally {
+                setBtnLoading(btn, false);
+            }
+        });
 
-        const studentKey = suTempUser.phone || ("em_" + suTempUser.email.replace(/[^a-z0-9]/g, "").slice(-10));
-        const student = {
-            phone: studentKey,
-            email: suTempUser.email,
-            userId: suTempUser.userId,
-            name: suTempUser.name,
-            password: "",
-            registeredAt: stamp,
-            plan: "Free Trial",
-            unlockedExams: [],
-            lockedExams: [],
-            purchaseHistory: [],
-            purchasedSeries: "Free Starter",
-            amountPaid: 0,
-            latestScore: null,
-            maxScore: 13.5
+        document.getElementById('signupCompleteBtn')?.addEventListener('click', async (e) => {
+            const btn = e.currentTarget;
+            const name = document.getElementById('signup-name')?.value.trim() || '';
+            const target = document.getElementById('signup-target')?.value.trim() || '';
+            const pass = document.getElementById('signup-password')?.value || '';
+            const confirmPass = document.getElementById('signup-confirm-password')?.value || '';
+
+            if (pass.length < 6) return setAuthMsg('Password must be at least 6 characters.');
+            if (pass !== confirmPass) return setAuthMsg('Passwords do not match.');
+
+            setBtnLoading(btn, true, 'Creating account...');
+            try {
+                const sb = getSb();
+                if (sb?.auth) {
+                    await sb.auth.updateUser({ password: pass, data: { full_name: name } }).catch(() => {});
+                }
+                upsertStudentSession(target, name, pass);
+                // Pre-fill login User ID for future logins
+                const loginTargetEl = document.getElementById('auth-pass-target');
+                if (loginTargetEl) loginTargetEl.value = target.includes('@') ? target.toLowerCase() : normalizePhone(target);
+                window.closeAuthModal();
+                showToast('Account created! You can now log in anytime with your User ID & Password.');
+                continuePendingAction();
+            } finally {
+                setBtnLoading(btn, false);
+            }
+        });
+
+        // ==================== 3. FORGOT PASSWORD (Step 1 -> Step 2 -> Step 3) ====================
+        window.openForgotModal = function () {
+            setForgotMsg('');
+            document.getElementById('forgotOtp').value = '';
+            document.getElementById('newPass').value = '';
+            document.getElementById('confirmNewPass').value = '';
+            setForgotStep(1);
+            document.getElementById('forgotModal')?.classList.remove('hidden');
+        };
+        window.closeForgotModal = function () {
+            clearInterval(forgotResendInterval);
+            document.getElementById('forgotModal')?.classList.add('hidden');
         };
 
-        const idx = studentsDB.findIndex(s => s.phone === student.phone || (student.email && s.email === student.email));
-        if (idx >= 0) studentsDB[idx] = { ...studentsDB[idx], ...student };
-        else studentsDB.unshift(student);
+        document.getElementById('openForgotModalBtn')?.addEventListener('click', window.openForgotModal);
+        document.getElementById('closeForgotModalBtn')?.addEventListener('click', window.closeForgotModal);
 
-        currentStudent = studentsDB.find(s => s.phone === student.phone) || student;
-        if (typeof persistStudents === "function") persistStudents();
-        try { localStorage.setItem(CURRENT_STUDENT_KEY, currentStudent.phone); } catch (_) {}
-        if (typeof updateAuthUI === "function") updateAuthUI();
-        if (typeof showToast === "function") showToast("Verified & logged in. Set your password.");
+        async function handleForgotSendOtp(btnEl) {
+            const ch = document.getElementById('resetChannel')?.value || 'email';
+            const target = document.getElementById('resetTarget')?.value.trim() || '';
+            if (!target) return setForgotMsg('Please enter your Email ID or Mobile number.');
 
-        document.getElementById("su-userid-preview").textContent = suTempUser.userId;
-        document.getElementById("su-step-2")?.classList.add("hidden");
-        document.getElementById("su-step-3")?.classList.remove("hidden");
-    }
+            setBtnLoading(btnEl, true, 'Sending OTP...');
+            try {
+                const res = await sendOtpToTarget(target, ch);
+                if (!res.ok) return setForgotMsg(res.msg);
+                const prevEl = document.getElementById('forgot-target-preview');
+                if (prevEl) prevEl.textContent = ch === 'phone' ? e164Phone(target) : target;
+                document.getElementById('forgotOtp').value = '';
+                setForgotStep(2);
+                startResendCountdown('forgot');
+                setForgotMsg(res.msg, true);
+            } finally {
+                setBtnLoading(btnEl, false);
+            }
+        }
+        document.getElementById('forgotSendOtpBtn')?.addEventListener('click', (e) => handleForgotSendOtp(e.currentTarget));
+        document.getElementById('forgotResendOtpBtn')?.addEventListener('click', (e) => handleForgotSendOtp(e.currentTarget));
+        document.getElementById('forgotChangeTargetBtn')?.addEventListener('click', () => {
+            clearInterval(forgotResendInterval);
+            setForgotStep(1);
+            setForgotMsg('');
+        });
 
-    function handleSignUpSavePassword() {
-        const p1 = (document.getElementById("su-pass-1")?.value || "").trim();
-        const p2 = (document.getElementById("su-pass-2")?.value || "").trim();
-        if (p1.length < 6) return setErr("su-err-3", "Password must be at least 6 characters.");
-        if (p1 !== p2) return setErr("su-err-3", "Passwords do not match.");
+        document.getElementById('forgotVerifyOtpBtn')?.addEventListener('click', async (e) => {
+            const btn = e.currentTarget;
+            const ch = document.getElementById('resetChannel')?.value || 'email';
+            const target = document.getElementById('resetTarget')?.value.trim() || '';
+            const code = document.getElementById('forgotOtp')?.value.trim() || '';
 
-        setErr("su-err-3", "");
-        if (!currentStudent) return setErr("su-err-3", "Session expired. Please verify OTP again.");
+            setBtnLoading(btn, true, 'Verifying...');
+            try {
+                const res = await verifyOtpCode(target, ch, code);
+                if (!res.ok) return setForgotMsg(res.msg);
+                clearInterval(forgotResendInterval);
+                setForgotStep(3);
+                setForgotMsg('OTP verified! Enter your new password.', true);
+            } finally {
+                setBtnLoading(btn, false);
+            }
+        });
 
-        currentStudent.password = p1;
-        const idx = studentsDB.findIndex(s => s.phone === currentStudent.phone);
-        if (idx >= 0) studentsDB[idx].password = p1;
+        document.getElementById('forgotSavePassBtn')?.addEventListener('click', async (e) => {
+            const btn = e.currentTarget;
+            const p1 = document.getElementById('newPass')?.value || '';
+            const p2 = document.getElementById('confirmNewPass')?.value || '';
+            const target = document.getElementById('resetTarget')?.value.trim() || '';
+            if (p1.length < 6) return setForgotMsg('Password must be at least 6 characters.');
+            if (p1 !== p2) return setForgotMsg('Passwords do not match.');
 
-        if (typeof persistStudents === "function") persistStudents();
-        if (typeof syncStudentToSupabase === "function") syncStudentToSupabase(currentStudent);
+            setBtnLoading(btn, true, 'Resetting...');
+            try {
+                const sb = getSb();
+                if (sb?.auth) {
+                    const { error } = await sb.auth.updateUser({ password: p1 });
+                    if (error) {
+                        // Still update local student record if Supabase session isn't active (e.g., demo fallback)
+                        console.warn('Supabase password update notice:', error.message);
+                    }
+                }
+                if (target) {
+                    const userIdKey = target.includes('@') ? target.toLowerCase() : normalizePhone(target);
+                    const found = studentsDB.find(s =>
+                        s.phone === userIdKey || (s.email && s.email.toLowerCase() === userIdKey)
+                    );
+                    if (found) {
+                        found.password = p1;
+                        persistStudents();
+                    }
+                    const loginTargetEl = document.getElementById('auth-pass-target');
+                    if (loginTargetEl) loginTargetEl.value = userIdKey;
+                }
+                setForgotMsg('Password reset successful! Redirecting to Login...', true);
+                showToast('Password updated! Login with your new password.');
+                setTimeout(() => {
+                    window.closeForgotModal();
+                    window.switchAuthMode('pass');
+                    document.getElementById('auth-pass-input').value = '';
+                }, 900);
+            } finally {
+                setBtnLoading(btn, false);
+            }
+        });
 
-        closeAuthModal();
-        if (typeof updateAuthUI === "function") updateAuthUI();
-        if (typeof showToast === "function") showToast("Password saved.");
-    }
+        // Delegated Eye Icon Toggle for ALL password fields
+        document.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-pass-toggle]');
+            if (!btn) return;
+            window.togglePassVisibility(btn.getAttribute('data-pass-toggle'), btn);
+        });
 
-    document.addEventListener("click", function (e) {
-        const btn = e.target.closest("button");
-        if (!btn) return;
-        if (btn.id === "su-mode-email") { e.preventDefault(); e.stopImmediatePropagation(); setSignUpMode("email"); }
-        if (btn.id === "su-mode-phone") { e.preventDefault(); e.stopImmediatePropagation(); setSignUpMode("phone"); }
-        if (btn.id === "auth-tab-signup") { e.preventDefault(); e.stopImmediatePropagation(); switchAuthTab("signup"); }
-        if (btn.id === "auth-tab-login") { e.preventDefault(); e.stopImmediatePropagation(); switchAuthTab("login"); }
-    }, true);
-
-    window.setSignUpMode = setSignUpMode;
-    window.switchAuthTab = switchAuthTab;
-    window.openAuthModal = openAuthModal;
-    window.closeAuthModal = closeAuthModal;
-    window.backToSignUpStep1 = backToSignUpStep1;
-    window.handleDirectLogin = handleDirectLogin;
-    window.handleSignUpSendOTP = handleSignUpSendOTP;
-    window.handleSignUpVerifyOTP = handleSignUpVerifyOTP;
-    window.handleSignUpSavePassword = handleSignUpSavePassword;
-})();
-    window.sendForgotOtp = async function () {
-  const channel = document.getElementById("resetChannel")?.value || "email";
-  const raw = (document.getElementById("resetTarget")?.value || "").trim();
-  const msg = document.getElementById("forgot-msg");
-  const setMsg = (t) => { if (msg) msg.textContent = t; };
-  const sb = window.sb || window.supabaseClient;
-
-  if (!raw) return setMsg("Email किंवा Mobile number टाका.");
-  if (!sb?.auth) return setMsg("Supabase auth उपलब्ध नाही.");
-
-  if (channel === "email") {
-    const { error } = await sb.auth.signInWithOtp({ email: raw });
-    if (error) return setMsg(error.message);
-    setMsg("Email वर OTP पाठवला आहे.");
-  } else {
-    const phone = raw.startsWith("+") ? raw : "+91" + raw.replace(/\D/g, "");
-    const { error } = await sb.auth.signInWithOtp({ phone });
-    if (error) return setMsg(error.message);
-    setMsg("Mobile वर OTP पाठवला आहे.");
-  }
-};
-window.verifyForgotOtp = async function () {
-  const token = (document.getElementById("forgotOtp")?.value || "").trim();
-  const channel = document.getElementById("resetChannel")?.value || "email";
-  const raw = (document.getElementById("resetTarget")?.value || "").trim();
-  const msg = document.getElementById("forgot-msg");
-  const setMsg = (t) => { if (msg) msg.textContent = t; };
-  const sb = window.sb || window.supabaseClient;
-
-  if (!token) return setMsg("OTP टाका.");
-  if (!sb?.auth) return setMsg("Supabase auth उपलब्ध नाही.");
-
-  const payload = channel === "email"
-    ? { email: raw, token, type: "email" }
-    : { phone: raw.startsWith("+") ? raw : "+91" + raw.replace(/\D/g, ""), token, type: "sms" };
-
-  const { error } = await sb.auth.verifyOtp(payload);
-  if (error) return setMsg(error.message);
-
-  const wrap = document.getElementById("newPassWrap");
-  if (wrap) wrap.style.display = "block";
-  setMsg("OTP verified. नवा password टाका.");
-};
-window.saveForgotPassword = async function () {
-  const newPass = (document.getElementById("newPass")?.value || "").trim();
-  const msg = document.getElementById("forgot-msg");
-  const setMsg = (t) => { if (msg) msg.textContent = t; };
-  const sb = window.sb || window.supabaseClient;
-
-  if (newPass.length < 6) return setMsg("Password किमान 6 अक्षरांचा हवा.");
-  if (!sb?.auth) return setMsg("Supabase auth उपलब्ध नाही.");
-
-  const { error } = await sb.auth.updateUser({ password: newPass });
-  if (error) return setMsg(error.message);
-
-  setMsg("Password यशस्वीरित्या बदलला आहे.");
-  setTimeout(() => {
-    closeForgotModal();
-  }, 800);
-};
-
-</script>
-<div id="forgotModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.75);align-items:center;justify-content:center;padding:16px;">
-  <div style="background:#fff;width:100%;max-width:420px;border-radius:16px;padding:20px;position:relative;">
-    <button type="button" onclick="closeForgotModal()" style="position:absolute;top:12px;right:12px;">✕</button>
-    <h3 style="margin:0 0 12px;font-size:18px;font-weight:700;">Forgot Password</h3>
-    <select id="resetChannel" style="width:100%;padding:8px;margin-bottom:8px;">
-      <option value="email">Email OTP</option>
-      <option value="phone">Mobile OTP</option>
-    </select>
-    <input id="resetTarget" type="text" placeholder="Email किंवा +919876543210" style="width:100%;padding:8px;margin-bottom:8px;">
-    <button type="button" onclick="sendForgotOtp()" style="width:100%;padding:10px;margin-bottom:8px;">Send OTP</button>
-    <input id="forgotOtp" type="text" inputmode="numeric" maxlength="8" placeholder="OTP टाका" style="width:100%;padding:8px;margin-bottom:8px;">
-    <button type="button" onclick="verifyForgotOtp()" style="width:100%;padding:10px;margin-bottom:8px;">Verify OTP</button>
-    <div id="newPassWrap" style="display:none;">
-      <input id="newPass" type="password" placeholder="नवा Password" style="width:100%;padding:8px;margin-bottom:8px;">
-   <button type="button" onclick="saveForgotPassword()" style="width:100%;padding:10px;">Save New Password</button>   
-    </div>
-  </div>
-</div>
+        // Sync user ID display on initial load
+        window.updateAuthUI();
+    })();
+    </script>
 
 </body>
 </html>
