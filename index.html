@@ -513,7 +513,7 @@
                         Verify OTP
                     </button>
                     <div class="text-center text-xs text-slate-500">
-                        <span id="signup-resend-timer-wrap">Resend OTP in <strong id="signup-resend-sec">30</strong>s</span>
+                        <span id="signup-resend-timer-wrap">Resend OTP in <strong id="signup-resend-sec">60</strong>s</span>
                         <button type="button" id="signupResendOtpBtn" class="hidden font-bold text-brand-600 hover:underline">Resend OTP</button>
                     </div>
                 </div>
@@ -618,7 +618,7 @@
                     Verify OTP
                 </button>
                 <div class="text-center text-xs text-slate-500">
-                    <span id="forgot-resend-timer-wrap">Resend OTP in <strong id="forgot-resend-sec">30</strong>s</span>
+                    <span id="forgot-resend-timer-wrap">Resend OTP in <strong id="forgot-resend-sec">60</strong>s</span>
                     <button type="button" id="forgotResendOtpBtn" class="hidden font-bold text-brand-600 hover:underline">Resend OTP</button>
                 </div>
             </div>
@@ -2498,7 +2498,7 @@
             document.getElementById('auth-step-2').classList.remove('hidden');
             showToast(`OTP sent to +91 ${phone}: ${generatedOTP}`);
 
-            let secs = 30;
+            let secs = 60;
             document.getElementById('otp-resend-sec').textContent = secs;
             document.getElementById('otp-timer-wrap').classList.remove('hidden');
             document.getElementById('otp-resend-btn').classList.add('hidden');
@@ -5469,7 +5469,6 @@
     <script>
     (() => {
         let authChannel = 'email';
-        let localOtpCache = { code: '', target: '', channel: 'email' };
         let signupResendInterval = null;
         let forgotResendInterval = null;
 
@@ -5523,7 +5522,7 @@
             if (isSignup) clearInterval(signupResendInterval);
             else clearInterval(forgotResendInterval);
 
-            let secs = 30;
+            let secs = 60;
             if (secEl) secEl.textContent = secs;
             wrapEl?.classList.remove('hidden');
             btnEl?.classList.add('hidden');
@@ -5703,48 +5702,46 @@
             }
 
             const sb = getSb();
-            const demoCode = String(Math.floor(100000 + Math.random() * 900000));
-            const normalizedKey = channel === 'email' ? clean.toLowerCase() : normalizePhone(clean);
-            localOtpCache = { code: demoCode, target: normalizedKey, channel };
-
-            if (sb?.auth) {
-                try {
-                    const payload = channel === 'email'
-                        ? { email: clean, options: { shouldCreateUser: true } }
-                        : { phone: e164Phone(clean), options: { shouldCreateUser: true } };
-                    const { error } = await sb.auth.signInWithOtp(payload);
-                    if (error) {
-                        return { ok: true, msg: `${error.message} (Test OTP: ${demoCode})` };
-                    }
-                    return { ok: true, msg: `6-digit OTP sent to your ${channel === 'email' ? 'Email ID' : 'Mobile number'}.` };
-                } catch (err) {
-                    return { ok: true, msg: `OTP generated (Test OTP: ${demoCode})` };
-                }
+            if (!sb?.auth) {
+                return { ok: false, msg: 'Auth service unavailable. Please refresh and try again.' };
             }
 
-            return { ok: true, msg: `6-digit OTP sent: ${demoCode}` };
+            try {
+                const payload = channel === 'email'
+                    ? { email: clean, options: { shouldCreateUser: true } }
+                    : { phone: e164Phone(clean), options: { shouldCreateUser: true } };
+                const { error } = await sb.auth.signInWithOtp(payload);
+                if (error) {
+                    return { ok: false, msg: error.message || 'Failed to send OTP. Please try again.' };
+                }
+                return { ok: true, msg: `6-digit OTP sent to your ${channel === 'email' ? 'Email ID' : 'Mobile number'}.` };
+            } catch (err) {
+                return { ok: false, msg: 'Network error while sending OTP. Please try again.' };
+            }
         }
 
         async function verifyOtpCode(rawTarget, channel, token) {
             const clean = String(rawTarget || '').trim();
-            const normalizedKey = channel === 'email' ? clean.toLowerCase() : normalizePhone(clean);
             const code = String(token || '').trim();
             if (!/^\d{6}$/.test(code)) return { ok: false, msg: 'Please enter a valid 6-digit OTP.' };
 
             const sb = getSb();
-            if (sb?.auth && localOtpCache.target === normalizedKey) {
-                try {
-                    const payload = channel === 'email'
-                        ? { email: clean, token: code, type: 'email' }
-                        : { phone: e164Phone(clean), token: code, type: 'sms' };
-                    const { error } = await sb.auth.verifyOtp(payload);
-                    if (!error) return { ok: true };
-                } catch (err) {}
+            if (!sb?.auth) {
+                return { ok: false, msg: 'Auth service unavailable. Please refresh and try again.' };
             }
-            if (localOtpCache.code && code === localOtpCache.code && localOtpCache.target === normalizedKey) {
+
+            try {
+                const payload = channel === 'email'
+                    ? { email: clean, token: code, type: 'email' }
+                    : { phone: e164Phone(clean), token: code, type: 'sms' };
+                const { error } = await sb.auth.verifyOtp(payload);
+                if (error) {
+                    return { ok: false, msg: error.message || 'Invalid or expired OTP.' };
+                }
                 return { ok: true };
+            } catch (err) {
+                return { ok: false, msg: 'Network error while verifying OTP. Please try again.' };
             }
-            return { ok: false, msg: 'Invalid OTP. Please check and try again.' };
         }
 
         // ==================== 1. LOGIN (User ID + Password) ====================
