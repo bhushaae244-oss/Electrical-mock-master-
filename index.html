@@ -727,23 +727,46 @@
                         <p class="text-xs text-slate-400 truncate">Students, Access Control, Pricing & Question Bank</p>
                     </div>
                 </div>
-                <button onclick="closeAdminModal()" class="px-3.5 py-1.5 rounded-lg bg-white/10 hover:bg-rose-600 text-xs font-semibold transition-colors shrink-0">
-                    Close
-                </button>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button id="admin-logout-btn" type="button" onclick="logoutAdmin()" class="hidden px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500 text-amber-200 hover:text-slate-950 border border-amber-400/40 text-xs font-semibold transition-colors shrink-0">
+                        <i class="fa-solid fa-right-from-bracket mr-1"></i> Admin Logout
+                    </button>
+                    <button type="button" onclick="closeAdminModal()" class="px-3.5 py-1.5 rounded-lg bg-white/10 hover:bg-rose-600 text-xs font-semibold transition-colors shrink-0">
+                        Close
+                    </button>
+                </div>
             </div>
 
-            <!-- Admin PIN Gate -->
-            <div id="admin-pin-gate" class="p-8 sm:p-12 text-center max-w-sm mx-auto">
-                <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-700 flex items-center justify-center text-2xl mx-auto mb-4">
-                    <i class="fa-solid fa-lock"></i>
+            <!-- Admin Email OTP Gate (No Hardcoded Password/PIN) -->
+            <div id="admin-otp-gate" class="p-6 sm:p-10 text-center max-w-md mx-auto w-full">
+                <div class="w-14 h-14 rounded-2xl bg-brand-50 text-brand-700 border border-brand-200 flex items-center justify-center text-2xl mx-auto mb-4">
+                    <i class="fa-solid fa-shield-halved"></i>
                 </div>
-                <h4 class="font-bold text-lg text-slate-900">Enter Admin PIN</h4>
-                <p class="text-xs text-slate-500 mt-1">Authorized administrator access only</p>
-                <input type="password" id="admin-pin-input" maxlength="6" placeholder="• • • • • •" class="mt-4 w-full px-4 py-3 rounded-xl border border-slate-300 text-center text-xl font-mono tracking-widest outline-none focus:border-brand-500">
-                <p id="admin-pin-err" class="hidden text-xs font-semibold text-rose-600 mt-2">Incorrect PIN.</p>
-                <button onclick="unlockAdmin()" class="mt-4 w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm">
-                    Unlock Dashboard
-                </button>
+                <h4 class="font-bold text-lg text-slate-900">Admin Email OTP Verification</h4>
+                <p class="text-xs text-slate-500 mt-1">Authorized administrator only • Verified via Supabase 6-digit OTP</p>
+
+                <div class="mt-5 text-left space-y-3">
+                    <div>
+                        <label for="admin-otp-email" class="block text-xs font-semibold text-slate-700 mb-1">Admin Email ID</label>
+                        <input type="email" id="admin-otp-email" value="bhushaee244@gmail.com" readonly class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-100 text-slate-800 text-sm font-semibold outline-none">
+                    </div>
+
+                    <button type="button" id="admin-send-otp-btn" onclick="sendAdminOtp()" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold text-sm shadow-sm transition-colors">
+                        Send 6-Digit OTP
+                    </button>
+
+                    <div id="admin-otp-section" class="hidden space-y-3 pt-2 border-t border-slate-100">
+                        <div>
+                            <label for="admin-otp-input" class="block text-xs font-semibold text-slate-700 mb-1">Enter 6-Digit OTP from Email</label>
+                            <input type="tel" id="admin-otp-input" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-center text-xl font-mono font-bold tracking-[0.45em] outline-none focus:border-brand-500">
+                        </div>
+                        <button type="button" id="admin-verify-otp-btn" onclick="verifyAdminOtp()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold text-sm shadow-sm transition-colors">
+                            Verify &amp; Unlock Dashboard
+                        </button>
+                    </div>
+
+                    <p id="admin-otp-status" class="text-xs font-semibold text-slate-600 text-center min-h-[1.25rem] break-words"></p>
+                </div>
             </div>
 
             <!-- Admin Dashboard Content -->
@@ -2424,7 +2447,6 @@
             return null;
         })();
         let pendingAction = null;
-        let generatedOTP = "123456";
         let resendTimer = null;
 
         // ---- 4. Toast & Mobile Menu ----
@@ -2480,91 +2502,6 @@
             document.getElementById('auth-step-2').classList.add('hidden');
             document.getElementById('auth-step-1').classList.remove('hidden');
             clearInterval(resendTimer);
-        }
-
-        function sendOTP() {
-            const phone = document.getElementById('auth-phone').value.trim();
-            const errEl = document.getElementById('auth-err-1');
-            if (!/^[6-9]\d{9}$/.test(phone)) {
-                errEl.textContent = "Please enter a valid 10-digit Indian mobile number.";
-                errEl.classList.remove('hidden');
-                return;
-            }
-            errEl.classList.add('hidden');
-            generatedOTP = String(Math.floor(100000 + Math.random() * 900000));
-            document.getElementById('otp-display-code').textContent = generatedOTP;
-            document.getElementById('auth-otp-input').value = '';
-            document.getElementById('auth-step-1').classList.add('hidden');
-            document.getElementById('auth-step-2').classList.remove('hidden');
-            showToast(`OTP sent to +91 ${phone}: ${generatedOTP}`);
-
-            let secs = 60;
-            document.getElementById('otp-resend-sec').textContent = secs;
-            document.getElementById('otp-timer-wrap').classList.remove('hidden');
-            document.getElementById('otp-resend-btn').classList.add('hidden');
-            clearInterval(resendTimer);
-            resendTimer = setInterval(() => {
-                secs--;
-                document.getElementById('otp-resend-sec').textContent = secs;
-                if (secs <= 0) {
-                    clearInterval(resendTimer);
-                    document.getElementById('otp-timer-wrap').classList.add('hidden');
-                    document.getElementById('otp-resend-btn').classList.remove('hidden');
-                }
-            }, 1000);
-        }
-
-        function verifyOTP() {
-            const entered = document.getElementById('auth-otp-input').value.trim();
-            const errEl = document.getElementById('auth-err-2');
-            if (entered !== generatedOTP) {
-                errEl.textContent = `Invalid OTP. Please enter ${generatedOTP}.`;
-                errEl.classList.remove('hidden');
-                return;
-            }
-            errEl.classList.add('hidden');
-
-            const phone = document.getElementById('auth-phone').value.trim();
-            const inputName = document.getElementById('auth-name').value.trim();
-            let student = studentsDB.find(s => s.phone === phone);
-
-            if (student) {
-                currentStudent = student;
-                showToast(`Welcome back, ${currentStudent.name}!`);
-            } else {
-                const now = new Date();
-                const stamp = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
-                currentStudent = {
-                    phone,
-                    name: inputName || `Student ${phone.slice(-4)}`,
-                    registeredAt: stamp,
-                    plan: "Free Trial",
-                    unlockedExams: [],
-                    lockedExams: [],
-                    purchaseHistory: [],
-                    purchasedSeries: "Free Starter",
-                    amountPaid: 0,
-                    latestScore: null,
-                    maxScore: 13.5
-                };
-                studentsDB.unshift(currentStudent);
-                persistStudents();
-                syncStudentToSupabase(currentStudent);
-                showToast(`Registered +91 ${phone} successfully!`);
-            }
-
-            try { if (currentStudent && currentStudent.phone) localStorage.setItem(CURRENT_STUDENT_KEY, currentStudent.phone); } catch (e) {}
-            closeAuthModal();
-            updateAuthUI();
-
-            if (pendingAction === 'buy') {
-                pendingAction = null;
-                handleBuyClick(checkoutTargetExamId);
-            } else if (pendingAction && pendingAction.type === 'paidTest') {
-                const mode = pendingAction.mode;
-                pendingAction = null;
-                handleStartPaidTest(mode);
-            }
         }
 
         function logoutStudent() {
@@ -2820,28 +2757,246 @@
             renderAdminTable();
         }
 
-        function openAdminModal() {
-            document.getElementById('admin-pin-input').value = '';
-            document.getElementById('admin-pin-err').classList.add('hidden');
-            document.getElementById('admin-modal').classList.remove('hidden');
+        // ====== ADMIN EMAIL OTP SECURITY CONFIG ======
+        const ADMIN_EMAIL = "bhushaee244@gmail.com";
+        const ADMIN_UID = ""; // Optional extra lock: paste User UID from Supabase -> Authentication -> Users
+        const ADMIN_OTP_COOLDOWN_SEC = 60;
+        let _adminOtpCooldownInterval = null;
+        let _adminOtpEventsBound = false;
+        // =============================================
+
+        function setAdminOtpStatus(message, type = 'info') {
+            const el = document.getElementById('admin-otp-status');
+            if (!el) return;
+            el.textContent = message || '';
+            const cls = type === 'ok'
+                ? 'text-emerald-700'
+                : (type === 'err' ? 'text-rose-600' : 'text-brand-700');
+            el.className = `text-xs font-semibold text-center min-h-[1.25rem] break-words ${cls}`;
         }
-        function closeAdminModal() {
-            document.getElementById('admin-modal').classList.add('hidden');
-        }
-        function unlockAdmin() {
-            const pin = document.getElementById('admin-pin-input').value.trim();
-            if (pin === '150896') {
-                document.getElementById('admin-pin-gate').classList.add('hidden');
-                document.getElementById('admin-dashboard-content').classList.remove('hidden');
-                applyPricingToUI();
-                updateQBankCounts();
-                syncExamSelects();
-                renderAdminExamsList();
-                renderAdminTable();
-                renderQuestionBankList();
-            } else {
-                document.getElementById('admin-pin-err').classList.remove('hidden');
+
+        function clearAdminOtpCooldown() {
+            if (_adminOtpCooldownInterval) {
+                clearInterval(_adminOtpCooldownInterval);
+                _adminOtpCooldownInterval = null;
             }
+            const sendBtn = document.getElementById('admin-send-otp-btn');
+            if (sendBtn) {
+                sendBtn.disabled = false;
+                sendBtn.textContent = 'Send 6-Digit OTP';
+            }
+        }
+
+        function startAdminOtpCooldown() {
+            let remaining = ADMIN_OTP_COOLDOWN_SEC;
+            const sendBtn = document.getElementById('admin-send-otp-btn');
+            if (sendBtn) {
+                sendBtn.disabled = true;
+                sendBtn.textContent = `Resend OTP in ${remaining}s`;
+            }
+            if (_adminOtpCooldownInterval) clearInterval(_adminOtpCooldownInterval);
+            _adminOtpCooldownInterval = setInterval(() => {
+                remaining -= 1;
+                if (remaining <= 0) {
+                    clearInterval(_adminOtpCooldownInterval);
+                    _adminOtpCooldownInterval = null;
+                    if (sendBtn) {
+                        sendBtn.disabled = false;
+                        sendBtn.textContent = 'Resend 6-Digit OTP';
+                    }
+                } else if (sendBtn) {
+                    sendBtn.textContent = `Resend OTP in ${remaining}s`;
+                }
+            }, 1000);
+        }
+
+        function isVerifiedAdminUser(user) {
+            if (!user || !user.email) return false;
+            const emailOk = user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+            if (!emailOk) return false;
+            if (ADMIN_UID && !ADMIN_UID.includes('PASTE_YOUR_')) {
+                return user.id === ADMIN_UID;
+            }
+            return true;
+        }
+
+        function bindAdminOtpEvents() {
+            if (_adminOtpEventsBound) return;
+            const otpInp = document.getElementById('admin-otp-input');
+            if (otpInp) {
+                otpInp.addEventListener('input', () => {
+                    otpInp.value = otpInp.value.replace(/\D/g, '').slice(0, 6);
+                });
+                otpInp.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') verifyAdminOtp();
+                });
+            }
+            _adminOtpEventsBound = true;
+        }
+
+        function showAdminOtpGate(msg = '', type = 'info') {
+            document.getElementById('admin-otp-gate')?.classList.remove('hidden');
+            document.getElementById('admin-dashboard-content')?.classList.add('hidden');
+            document.getElementById('admin-logout-btn')?.classList.add('hidden');
+            const otpInp = document.getElementById('admin-otp-input');
+            if (otpInp) otpInp.value = '';
+            setAdminOtpStatus(msg, type);
+        }
+
+        function showAdminDashboard() {
+            clearAdminOtpCooldown();
+            document.getElementById('admin-otp-gate')?.classList.add('hidden');
+            document.getElementById('admin-dashboard-content')?.classList.remove('hidden');
+            document.getElementById('admin-logout-btn')?.classList.remove('hidden');
+            document.getElementById('admin-otp-section')?.classList.add('hidden');
+            setAdminOtpStatus('');
+            applyPricingToUI();
+            updateQBankCounts();
+            syncExamSelects();
+            renderAdminExamsList();
+            renderAdminTable();
+            renderQuestionBankList();
+        }
+
+        async function openAdminModal(retryCount = 0) {
+            bindAdminOtpEvents();
+            const modal = document.getElementById('admin-modal');
+            if (modal) modal.classList.remove('hidden');
+            showAdminOtpGate('Checking admin session...', 'info');
+
+            const sb = window.sb;
+            if (!sb || !sb.auth) {
+                if (retryCount < 6) {
+                    setTimeout(() => openAdminModal(retryCount + 1), 250);
+                } else {
+                    setAdminOtpStatus('Security service unavailable. Please check internet and refresh.', 'err');
+                }
+                return;
+            }
+
+            try {
+                const { data, error } = await sb.auth.getSession();
+                const user = !error && data?.session ? data.session.user : null;
+                if (isVerifiedAdminUser(user)) {
+                    showAdminDashboard();
+                    return;
+                }
+                if (user) {
+                    showAdminOtpGate(`Non-admin account signed in. Verify OTP on ${ADMIN_EMAIL}.`, 'info');
+                } else {
+                    showAdminOtpGate(`Tap "Send 6-Digit OTP" to verify ${ADMIN_EMAIL}.`, 'info');
+                }
+            } catch (e) {
+                showAdminOtpGate('Unable to check session. Please request an OTP below.', 'err');
+            }
+        }
+
+        function closeAdminModal() {
+            document.getElementById('admin-modal')?.classList.add('hidden');
+        }
+
+        async function sendAdminOtp() {
+            const sb = window.sb;
+            if (!sb || !sb.auth) {
+                setAdminOtpStatus('Security service unavailable. Please refresh and try again.', 'err');
+                return;
+            }
+            const emailEl = document.getElementById('admin-otp-email');
+            const email = (emailEl ? emailEl.value : ADMIN_EMAIL).trim().toLowerCase();
+            if (email !== ADMIN_EMAIL.toLowerCase()) {
+                setAdminOtpStatus('Access denied: unauthorized email.', 'err');
+                return;
+            }
+
+            const sendBtn = document.getElementById('admin-send-otp-btn');
+            if (sendBtn) {
+                sendBtn.disabled = true;
+                sendBtn.textContent = 'Sending OTP...';
+            }
+            setAdminOtpStatus('Sending 6-digit OTP to your admin email...', 'info');
+
+            try {
+                const { error } = await sb.auth.signInWithOtp({
+                    email,
+                    options: { shouldCreateUser: false }
+                });
+                if (error) {
+                    if (sendBtn) {
+                        sendBtn.disabled = false;
+                        sendBtn.textContent = 'Send 6-Digit OTP';
+                    }
+                    setAdminOtpStatus('Failed to send OTP: ' + error.message, 'err');
+                    return;
+                }
+                document.getElementById('admin-otp-section')?.classList.remove('hidden');
+                document.getElementById('admin-otp-input')?.focus();
+                setAdminOtpStatus('6-digit OTP sent! Check Inbox or Spam.', 'ok');
+                startAdminOtpCooldown();
+            } catch (e) {
+                if (sendBtn) {
+                    sendBtn.disabled = false;
+                    sendBtn.textContent = 'Send 6-Digit OTP';
+                }
+                setAdminOtpStatus('Network error while sending OTP. Please try again.', 'err');
+            }
+        }
+
+        async function verifyAdminOtp() {
+            const sb = window.sb;
+            if (!sb || !sb.auth) {
+                setAdminOtpStatus('Security service unavailable. Please refresh.', 'err');
+                return;
+            }
+            const email = (document.getElementById('admin-otp-email')?.value || ADMIN_EMAIL).trim().toLowerCase();
+            const otpInp = document.getElementById('admin-otp-input');
+            const token = (otpInp?.value || '').replace(/\D/g, '').trim();
+            if (!/^\d{6}$/.test(token)) {
+                setAdminOtpStatus('Please enter a valid 6-digit OTP.', 'err');
+                return;
+            }
+
+            const verifyBtn = document.getElementById('admin-verify-otp-btn');
+            if (verifyBtn) {
+                verifyBtn.disabled = true;
+                verifyBtn.textContent = 'Verifying...';
+            }
+            setAdminOtpStatus('Verifying OTP...', 'info');
+
+            try {
+                const { data, error } = await sb.auth.verifyOtp({
+                    email,
+                    token,
+                    type: 'email'
+                });
+                if (error) {
+                    setAdminOtpStatus('Verification failed: ' + error.message, 'err');
+                    return;
+                }
+                if (data && isVerifiedAdminUser(data.user)) {
+                    showAdminDashboard();
+                    showToast('Admin dashboard unlocked!');
+                } else {
+                    await sb.auth.signOut().catch(() => {});
+                    setAdminOtpStatus('Unauthorized account. Admin UID/Email mismatch.', 'err');
+                }
+            } catch (e) {
+                setAdminOtpStatus('Network error while verifying OTP. Please try again.', 'err');
+            } finally {
+                if (verifyBtn) {
+                    verifyBtn.disabled = false;
+                    verifyBtn.textContent = 'Verify & Unlock Dashboard';
+                }
+            }
+        }
+
+        async function logoutAdmin() {
+            if (window.sb && window.sb.auth) {
+                await window.sb.auth.signOut().catch(() => {});
+            }
+            clearAdminOtpCooldown();
+            document.getElementById('admin-otp-section')?.classList.add('hidden');
+            showAdminOtpGate('Admin locked and signed out.', 'info');
+            showToast('Admin logged out & locked.');
         }
 
         function renderAdminTable() {
@@ -2911,13 +3066,6 @@
                                     </button>`;
                                 }).join('')}
                             </div>
-                        </div>
-                            <button onclick="allowStudentReattempt('${s.phone}')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition-colors" title="Allow this student to re-attempt tests">
-                                Allow Re-Attempt
-                            </button>
-                            <button onclick="deleteStudent('${s.phone}')" class="px-2 py-1.5 rounded-lg text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 transition-colors" title="Remove this student">
-                                <i class="fa-solid fa-trash-can"></i>
-                            </button>
                         </div>
                     </td>
                 </tr>`;
@@ -4158,7 +4306,7 @@
                 openAdminModal();
             }
         });
-        // Auto-open Admin PIN gate if opened with ?admin=1 in the URL
+        // Auto-open Admin Email OTP gate if opened with ?admin=1 in the URL
         if (new URLSearchParams(window.location.search).get('admin') === '1') {
             setTimeout(() => openAdminModal(), 300);
         }
